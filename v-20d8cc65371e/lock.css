@@ -1,0 +1,20 @@
+/* The lock on the sums: its window, its button in the top bar, and the panel of a screen that is only sums. */
+.lk-f{display:flex;flex-direction:column}
+.lk h2{display:flex;align-items:center;gap:10px}
+.lk-i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--pri-t);color:var(--pri-p)}
+.lk-f>p:not(.hint){color:var(--mu);margin:8px 0 2px;line-height:1.5}
+.lk-f label{font-size:13px;font-weight:500;color:var(--ink2);margin:14px 0 5px}
+.lk-p{position:relative}
+.lk-p .inp{height:40px;padding-left:68px;text-align:right}
+.lk-p .lnk{position:absolute;left:4px;top:4px;height:32px;padding:0 8px;font-size:13px}
+.lk-f .hint{margin-top:5px}
+.lk-f>p.hint{margin-top:14px}
+.lk-l{align-self:flex-start;margin-top:12px;font-size:13px}
+.lk-e{margin-top:12px;padding:9px 12px;border-radius:8px;background:var(--dngB);color:var(--dngT);font-size:13.5px}
+#lockb{flex:none}
+#lockb .ic{color:var(--ic)}
+#lockb.shut .ic{color:var(--pri)}
+.lk-w .lk-i{width:52px;height:52px;border-radius:14px}
+.lk-w b{color:var(--ink);font-size:16px;font-weight:600}
+.lk-w p{line-height:1.7;max-width:420px}
+#ai>.lk-w{flex:1;justify-content:center;padding:24px}
