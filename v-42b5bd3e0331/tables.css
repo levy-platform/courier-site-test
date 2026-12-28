@@ -1,0 +1,23 @@
+/* What the tables need beyond the mockup's styles. */
+/* every certificate in «פירוט» is bold, a delivery too */
+.xg .k-delivery{font-weight:700}
+.xw[hidden],.xants[hidden],.xfill[hidden]{display:none}
+.xs .empty p{margin-bottom:12px}
+/* «היום» made the row of files longer than the mockup's: in a narrow window, or next to the assistant, the count of what was found
+   moves into the box, and then two buttons keep only their icon and title */
+.xlp{container-type:inline-size}
+.xfiles .btn,.xfiles .fts{flex:none}
+@container (max-width:1060px){
+  .xfind small{position:absolute;left:6px;min-width:0;background:var(--sf);padding:0 3px;pointer-events:none}
+}
+@container (max-width:900px){
+  .xfiles .btn[data-x=keys] span,.xfiles .btn[data-x=copyall] span{display:none}
+  .xfiles .fts{gap:14px}.xfind input{width:120px}
+}
+/* a change that the server did not take: the cell shows what is true, and a red corner says that something was typed there */
+.xg td.lost{position:relative}
+.xg td.lost::before{content:"";position:absolute;top:0;right:0;border-top:9px solid var(--dng);border-left:9px solid transparent}
+.xstat .sv.no{color:var(--dngT);font-weight:600;min-width:0}
+.xstat .sv.no>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xstat .sv.no .ic{color:inherit}
+.xstat .sv.no .lnk{font-size:12px;margin-inline-start:6px}

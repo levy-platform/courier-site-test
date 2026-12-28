@@ -1,0 +1,2 @@
+/* the squares touch each other, so the ring of the keyboard is drawn inside the square and not under the next one */
+.cd:focus-visible{outline-offset:-2px}

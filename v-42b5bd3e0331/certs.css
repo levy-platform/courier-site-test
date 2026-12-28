@@ -1,0 +1,95 @@
+/* The approval of certificates (certs.js), and the window that shows one. Everything else is in styles.css. */
+.certp{display:flex;height:100%}
+.certp .cl{width:268px}
+.certp .cf{width:380px;border-inline-end:0;border-inline-start:1px solid var(--dv)}
+.cl .dp-h{padding-bottom:12px;border-bottom:1px solid var(--dv)}
+.cg{padding:12px 20px 4px;font-size:12.5px;font-weight:500;color:var(--mu)}
+.cr small.why{color:var(--attT);font-weight:500;white-space:normal}
+.cr small.why.calm{color:var(--mu);font-weight:400}
+.cr small.ed{color:var(--pri-p)}
+.cr[aria-selected=true]{background:var(--pri-t)}
+.cr[aria-selected=true]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--pri)}
+.cr:focus-visible{outline-offset:-2px}
+[data-look=dark] .cr[aria-selected=true] small:not(.why:not(.calm)){color:var(--ink2)}
+.cl .wait,.cnote{align-items:flex-start}
+.cl .wait .ic,.cnote .ic{margin-top:1px}
+.cnote.wait{margin:0;color:var(--ink2)}
+.cl .wait span,.cnote span{flex:1}
+.wait .lnk{flex:none}
+
+/* the fields */
+.cf-h{padding:16px 20px 12px;font-size:16px;font-weight:600;border-bottom:1px solid var(--dv);outline-offset:-3px}
+.cf .form{padding-block:12px 20px;gap:16px}
+.cf-i{display:grid;gap:5px;justify-items:start}
+.cf-i>label{color:var(--ink2);font-size:13px;font-weight:500}
+.cf-i>.inp,.cf-i>.cs{width:100%}
+.ch{font-size:13.5px;font-weight:600}
+h2.ch{font-size:15px}
+.ch.sep{padding-top:16px;border-top:1px solid var(--dv)}
+.cq{font-size:13px;color:var(--attT);white-space:pre-line}
+.inp.q:not(:focus){border-color:var(--att)}
+#c-spot:empty{display:none}
+.cs{display:flex;gap:8px}
+.cs .btn{flex:1}
+.cs.col{flex-direction:column}
+.cs.col .btn{flex:none;min-height:36px;height:auto}
+.cs.col .btn:has(small){flex-direction:column;align-items:flex-start;gap:0;padding:7px 12px}
+.cs small{font-weight:400;font-size:12.5px;color:var(--mu)}
+.cs .btn b{font-weight:500}
+:is(.cs,.cn) .btn[aria-pressed=true]{border-color:var(--pri);background:var(--pri-t);color:var(--pri-p)}
+[data-look=dark] .cs .btn[aria-pressed=true] small{color:var(--ink2)}
+.cn{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.cf .lnk{font-size:13px}
+.cmore{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--dv)}
+.cmore .hint{display:block}
+.lnk.red{color:var(--dngT)}
+.cmiss{padding:10px 20px 0;font-size:13px;font-weight:500;color:var(--attT);border-top:1px solid var(--dv)}
+.cmiss+.dp-f{border-top:0;padding-top:8px}
+.btn.pri.red{background:var(--dng);border-color:var(--dng)}
+.btn.pri.red:hover{background:var(--dngT);border-color:var(--dngT)}
+
+/* the paper */
+.pv{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--map)}
+[data-look=dark] .pv{background:#0B1220}
+.pv-s{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;outline-offset:-3px}
+.pv-s.grab{cursor:grab}
+.pv-s.held{cursor:grabbing}
+.pv-s img{position:absolute;left:50%;top:50%;max-width:none;box-shadow:0 1px 8px #10182833;user-select:none}
+.pv-s iframe{width:100%;height:100%;border:0;display:block}
+/* a bar as high as the buttons of the two sides, so nothing lies on the paper */
+.pv-b{flex:none;display:flex;align-items:center;gap:8px;height:61px;padding:0 16px;border-top:1px solid var(--dv);background:var(--sf)}
+.pv-b .mctl{position:static;flex-direction:row;margin-inline-start:auto;box-shadow:none}
+.pv-b .mctl button{border-top:0;border-inline-start:1px solid var(--dv)}
+.pv-b>.btn{margin-inline-start:auto}
+.pv .hold{height:100%;justify-content:center;padding:24px}
+
+/* a small paper beside a question, and a large one in a window */
+.cth{display:grid;gap:6px;width:100%;text-align:start}
+.cth span{display:grid;place-items:center;height:150px;border:1px solid var(--dv);border-radius:8px;overflow:hidden;background:var(--sf2);color:var(--ic)}
+.cth:hover span{border-color:var(--pri-tb)}
+.cth img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cth small{font-size:12.5px;color:var(--mu)}
+.cpair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.dlg.cw{display:flex;flex-direction:column;width:860px;height:calc(100% - 48px);padding:0;overflow:hidden}
+.cw-h{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--dv)}
+.cw-h h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-t{font-size:13.5px}
+.dp-h .chips .lnk{font-size:13px}
+.certv{display:inline-grid;width:24px;height:24px;margin-block:-4px;vertical-align:middle}
+.tocerts:hover{text-decoration:underline}
+
+/* a small screen */
+@media (max-width:1320px){.certp .cl{width:232px}.certp .cf{width:340px}.cl .cg,.cl .srow,.cl .dp-h{padding-inline:14px}.cl .dp-f{padding-inline:14px}}
+/* Beside the assistant three columns leave the picture too small to read. The list goes above the fields, a line or two
+   for each certificate; the address and the number of the open one are in its fields, and the day is in the path above. */
+#app.ai-open .certp{display:grid;grid-template:minmax(150px,33%) minmax(0,1fr)/minmax(0,1fr) 330px}
+#app.ai-open .certp>.pv{grid-area:1/1/3/2}
+#app.ai-open .certp>.cl{grid-area:1/2;width:auto;border-inline-end:0;border-inline-start:1px solid var(--dv);border-bottom:1px solid var(--bd)}
+#app.ai-open .certp>.cf{grid-area:2/2;width:auto}
+#app.ai-open .cl .dp-h{padding-block:9px}
+#app.ai-open .cl :is(.ttl,.sub),#app.ai-open .cr small:not(.why,.ed){display:none}
+#app.ai-open .cl .cg{padding-top:8px}
+#app.ai-open .cl .srow{padding-block:6px}
+#app.ai-open .cl .dp-f{padding-block:8px}
+#app.ai-open .cf-h{padding-block:10px}
+@media (max-height:760px){.cf .form{gap:13px}}

@@ -1,0 +1,36 @@
+/* Printing a screen (Ctrl+P): only what it says, on white, over as many pages as it needs. What is folded or covered stays so. */
+@page{size:A4 landscape;margin:10mm}
+html,body{height:auto}
+body{overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#side,#top,#ai,#pop,#tip,#modal,#toast,#narrow,#told{display:none!important}
+#app,#main,#view,.dpanel,.dp-b{position:static;display:block;width:auto!important;height:auto!important;overflow:visible;transform:none!important}
+#view .page{max-width:none;padding:0}
+/* what is pressed or typed in: on paper it says nothing */
+#view :is(.acts,.dp-f,.btn,.ib,.lnk,.srch,.askbar,.grip,.tabs [aria-selected=false]){display:none!important}
+#view .frame,#view .cal{overflow:visible}
+#view :is(tr,.srow,.cd,.kpis,.chart,h2){break-inside:avoid}
+#view h2{break-after:avoid}
+#view thead{display:table-header-group}
+#view tfoot{display:table-row-group}   /* the sum once, at the end, and not on every page */
+
+/* a day: its list, without the map */
+.dayp{display:block;height:auto}
+.dayp .dmap{display:none}
+.dpanel{border:0}
+
+/* a table: the file and the month above it, and all of the sheet, as wide as the page */
+.xlp{display:flex;flex-direction:column;height:auto;border:0}
+.xrib,.xfx,.xctx,.xstat,.xfind,#xsel,#xhd,#xants,#xfillb,#xed,#xload{display:none!important}
+.xfiles,.xtabs{display:block;border:0;background:none;height:auto;padding:0;overflow:visible}
+.xfiles [role=tab]:not([aria-selected=true]),.xtabs button:not([aria-selected=true]){display:none}
+.xfiles [aria-selected=true],.xtabs [aria-selected=true]{display:block;border:0;padding:0;background:none;color:#000;font:700 15px var(--xl);box-shadow:none}
+.xfiles svg{display:none}
+.xfiles{order:0}.xtabs{order:1;margin-bottom:8px}
+.xs{order:2;overflow:visible}
+.xw{zoom:var(--fit,1);min-width:0}
+.xg th,.xg tr.frz :is(td,th){position:static!important}
+.xg td:is(.in,.act),.xg th.hs{box-shadow:none!important}
+.xg th.hs{background:#F5F5F5;color:#444;font-weight:400}
+.xg tbody tr:not(:has(td.tb,td:not(:empty))){display:none}
+.xg td.hit{outline:0}
+.xg td:is(.man,.lost)::after,.xg td.lost::before{display:none}
