@@ -8,6 +8,7 @@ const AI = (() => {
   const MAX_STEPS = 8, WAIT_MS = 130000;
   /* the conversation as the server sees it. It is only added to: the API refuses a history that was edited. */
   let mem = FRESH(), run = null, left = null, kept = '', away = null;
+  const OFF = window.SITE_CONFIG?.assistant === false;   /* a site that was built without it: build_site.sh */
   const inDemo = () => S.env === 'demo';   /* no model there: assistant-demo.js answers */
 
   const chips = () => {
@@ -100,7 +101,7 @@ const AI = (() => {
 
   function paint(focus) {
     if (away && !LOCK.on()) { U.ai.msgs = [...away, ...U.ai.msgs]; away = null; }
-    const el = $('ai'), on = U.ai.open && phase !== 'in';
+    const el = $('ai'), on = U.ai.open && phase !== 'in' && !OFF;
     el.hidden = !on;
     $('app').classList.toggle('ai-open', on);
     if (!on) { el.innerHTML = ''; return; }
@@ -140,7 +141,7 @@ const AI = (() => {
   }
   function ask(q) {
     q = String(q || '').trim();
-    if (!q || run) return;
+    if (!q || run || OFF) return;
     if (LOCK.on()) return LOCK.ask(() => ask(q));
     const m = { q: [...q].slice(0, 300).join(''), a: null };
     U.ai.msgs.push(m);
@@ -150,12 +151,12 @@ const AI = (() => {
   }
   function clear() { run?.abort(); run = null; away = null; mem = FRESH(); U.ai.msgs = []; paint(true); }
   return {
-    paint, ask, clear,
+    OFF, paint, ask, clear,
     /* another person: also how many questions are left is not theirs */
     forget() { left = null; kept = ''; clear(); },
     /* the sums were locked: a question that waits for its answer is cut, and what is being typed is kept.
        The conversation waits here, and not in U, which everything on the page can read. */
     hold() { run?.abort(); run = null; kept = $('ai-q')?.value ?? kept; away = [...away ?? [], ...U.ai.msgs]; U.ai.msgs = []; },
-    toggle(on) { U.ai.open = on ?? !U.ai.open; paint(U.ai.open); },
+    toggle(on) { if (OFF) return; U.ai.open = on ?? !U.ai.open; paint(U.ai.open); },
   };
 })();

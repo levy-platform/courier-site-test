@@ -74,7 +74,7 @@ function paintFrame() {
   if (!$('q')) {
     t.innerHTML = `<div class="crumb" id="crumb"></div><span class="demo" id="env" hidden></span><span class="saving" id="saving" role="status"></span><span class="grow"></span>
       <div class="srch">${ic('search', 16)}<input id="q" placeholder="חיפוש לקוח, כתובת, טלפון או תעודה" aria-label="חיפוש בכל האספקות" autocomplete="off" dir="auto" role="combobox" aria-controls="sres" aria-expanded="false" aria-autocomplete="list"><div class="sres" id="sres" role="listbox" aria-label="אספקות" hidden></div></div>
-      <button type="button" class="btn" id="lockb" data-act="money" hidden></button><button type="button" class="btn blue" id="aibtn" data-act="ai">${ic('spark', 17)}עוזר</button>`;
+      <button type="button" class="btn" id="lockb" data-act="money" hidden></button>${AI.OFF ? '' : `<button type="button" class="btn blue" id="aibtn" data-act="ai">${ic('spark', 17)}עוזר</button>`}`;
     SEARCH.bind();
   }
   setHtml($('crumb'), crumbHtml(r)); LOCK.button();
@@ -83,6 +83,24 @@ function paintFrame() {
   paintState();
 }
 /* What the server is doing: saving, not reachable, or earlier months that did not arrive. */
+/* A page that stays open for days keeps the version it was opened with. When the mover comes back to it, and every
+   quarter of an hour, it asks which version is on the site, and offers the new one. It never loads itself again:
+   the mover may be in the middle of something. Only a built page has its version written on it. */
+const NEWER = (() => {
+  const NAME = /<meta name="courier-site" content="([^"]+)"/, mine = document.querySelector('meta[name=courier-site]')?.content, GAP = 15 * 60e3;
+  let last = Date.now();
+  const look = async () => {
+    if (!mine || NEWER.found || document.hidden || Date.now() - last < GAP) return;
+    last = Date.now();
+    try {
+      const r = await fetch(location.pathname, { cache: 'no-store' }), is = r.ok && NAME.exec(await r.text())?.[1];
+      if (is && is !== mine) { NEWER.found = true; paintState(); }
+    } catch { /* no connection: at the next look */ }
+  };
+  setInterval(look, 60e3);
+  document.addEventListener('visibilitychange', look);
+  return { found: false };
+})();
 let saveT = 0, saving = false;
 function paintState() {
   const s = $('saving'), busy = phase === 'ok' && !!S.busy;
@@ -93,7 +111,8 @@ function paintState() {
     else if (s.textContent) { s.textContent = S.offline || S.saved === false ? '' : 'נשמר'; saveT = setTimeout(() => { s.textContent = ''; }, 2000); }
   }
   setHtml($('line'), phase !== 'ok' ? '' : S.offline ? `${ic('info', 16)}<span>${esc(S.offline)}${draft?.held ? ' ההערה שכתבת מחכה, ותישמר כשהחיבור יחזור.' : ''}</span>`
-    : MONTHS_IN.failed() ? `${ic('info', 16)}<span>חלק מהחודשים הקודמים לא נטענו.</span><button type="button" class="lnk" data-act="mretry">נסה שוב</button>` : '');
+    : MONTHS_IN.failed() ? `${ic('info', 16)}<span>חלק מהחודשים הקודמים לא נטענו.</span><button type="button" class="lnk" data-act="mretry">נסה שוב</button>`
+    : NEWER.found ? `${ic('info', 16)}<span>יש גרסה חדשה של האתר.</span><button type="button" class="lnk" data-act="newer">רענן עכשיו</button>` : '');
   $('line').hidden = !$('line')._html;
   paintTold();
 }
@@ -397,7 +416,7 @@ document.addEventListener('keydown', e => {
     t.arrowed = e.key.startsWith('Arrow') && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight';
   }
   if (e.key === 'Enter' && t.matches?.('[data-act][tabindex]')) { e.preventDefault(); t.click(); return; }
-  if (e.key === '/' && phase === 'ok' && !e.ctrlKey && !e.metaKey && !e.altKey && $('modal').hidden && !t.matches?.('input,textarea,select') && t.id !== 'xs') { e.preventDefault(); AI.toggle(true); }
+  if (e.key === '/' && !AI.OFF && phase === 'ok' && !e.ctrlKey && !e.metaKey && !e.altKey && $('modal').hidden && !t.matches?.('input,textarea,select') && t.id !== 'xs') { e.preventDefault(); AI.toggle(true); }
 });
 /* also what was typed and not left yet: the note of a stop, and an open cell */
 addEventListener('beforeunload', e => {
@@ -498,6 +517,7 @@ async function open() {
 const rest = () => MONTHS_IN.load(addMon(monOf(TODAY), -12), addMon(monOf(TODAY), 1));
 ACT.retry = open;
 ACT.redraw = () => render();
+ACT.newer = () => location.reload();
 ACT.mretry = b => b.dataset.m ? MONTHS_IN.load(+b.dataset.m, +b.dataset.m) : MONTHS_IN.again();
 
 function changed() {

@@ -111,7 +111,7 @@ const FORMS = (() => {
   /* ---- the details of a certificate: the same ones, in the same order, as in its approval (certs.js) ----
      x: the stop that is edited, or null. The type is one of the four, and a transfer has a showroom in place of a customer.
      A loading depot and a free stop have no certificate, so no type. The sum of a delivery that was made is in the tables. */
-  const KINDS = ['delivery', 'order', 'service', 'transfer'];
+  const KINDS = Object.keys(KIND);
   const roomOf = x => x?.kind === 'transfer' ? x.room ?? KEYS.find(k => ROOM[k].addr === x.addr) ?? '' : '';
   const BAD_FEE = 'הסכום לא ברור. כותבים מספר בשקלים, למשל 350.', NO_ROOM = 'צריך לבחור את תצוגת היעד.';
   const WHO = ['kind', 'name', 'phone', 'addr'], whoWas = x => Object.fromEntries(WHO.map(k => [k, x[k]]));

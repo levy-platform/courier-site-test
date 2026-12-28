@@ -32,10 +32,12 @@ function pinsLost(order) {
 let loads = 0, loading = false, askedFor = '', shownDay = 0;
 const wayKey = day => { const way = o => { const w = wayOf(day, o); return [w.stopMin, ...w.points.map(p => [p?.lat, p?.lon, p?.stopMin])]; };
   return [day, planOf(day).dep, way(planOrder(day)), propOf(day) ? way(dayOrder(day)) : ''].join('|'); };
+/* A day that passed without leaving has no traffic to ask about. A route that left goes on after midnight (rule 24). */
+const asksGoogle = day => GOOGLE.hasKey() && (day >= TODAY || planOf(day).state === 'live');
 async function loadTimes(o) {
   const day = U.day, mine = ++loads;
   askedFor = wayKey(day); loading = false;
-  if (!GOOGLE.hasKey() || !isPlan(day) || !dayStops(day).length) return;
+  if (!asksGoogle(day) || !isPlan(day) || !dayStops(day).length) return;
   loading = true; paintUpdated();
   let done = 0;
   /* a proposal is measured against the order of now, so both are needed */
@@ -52,7 +54,7 @@ function updatedHtml(sure) {
   if (loading) return 'מעדכן זמנים…';
   const at = TRAVEL.status().at, d = at && ofDate(at);
   return (sure && at ? `זמנים עודכנו ${d === ofDate(new Date()) ? '' : dshort(d) + ' '}${pad(at.getHours())}:${pad(at.getMinutes())}` : 'זמנים משוערים')
-    + (GOOGLE.hasKey() ? ' · <button type="button" class="lnk" data-act="retime">עדכון עכשיו</button>' : '');
+    + (asksGoogle(U.day) ? ' · <button type="button" class="lnk" data-act="retime">עדכון עכשיו</button>' : '');
 }
 const paintUpdated = () => { const e = $('d-upd'); if (e) e.innerHTML = updatedHtml(false); };
 
@@ -205,7 +207,7 @@ function stopPastHtml(x) {
         ${x.phone ? `<dt>טלפון</dt><dd>${phoneH(x.phone)}</dd>` : ''}</dl></div>
       ${x.fail && !x.priv && !x.coAmt ? '' : `<div class="dsec"><h3>כסף</h3><dl class="kv"><dt>מהלקוח</dt><dd${owes ? ' class="due"' : ''}>${!x.priv ? 'בלי סכום' : !x.done ? nis(x.priv) : `${nis(x.priv)}${x.method ? ' · ' + esc(x.method) : ''} · ${paid}`}</dd>
         ${cosOf(x).length ? `<dt>לחברה</dt><dd>${coLines(x)}</dd>` : ''}
-        ${x.req ? `<dt>חשבונית</dt><dd><span class="asked">${x.no ? 'מס׳ ' + esc(x.no) + ' · ' : ''}${x.sent ? 'נשלחה' : 'עוד לא נשלחה'}</span></dd>` : ''}</dl></div>`}
+        ${x.req ? `<dt>חשבונית</dt><dd><span class="asked">${MARK.asked}</span> ${x.no ? 'מס׳ ' + esc(x.no) + ' · ' : ''}${x.sent ? 'נשלחה' : 'עוד לא נשלחה'}</dd>` : ''}</dl></div>`}
       ${!x.fail && x.note ? `<div class="dsec"><h3>הערה</h3><p>${esc(LOCK.veil(x.note))}</p></div>` : ''}
     </div>
     <div class="dp-f">${x.done ? `<button type="button" class="btn" data-act="xlrow">${ic('table', 16)}תיקון בטבלאות</button>` : moveHtml}</div>`;

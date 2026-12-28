@@ -10,6 +10,7 @@ const TRAVEL = (() => {
   const ROAD = 1.3, KMH = 40, MIN_LEG = 5, SAME_M = 100, NO_PLACE_MIN = 25;
   const NEAR = 30 * 60000;   /* an answer serves drives that start up to half an hour from the hour it was asked for */
   const WAIT = 8000;
+  const JUST = 60000;        /* a refresh does not ask again for an answer younger than this: it would be the same one */
   const memory = new Map(), asking = new Map();
   let turn = 0, state = { state: 'idle', at: null };
 
@@ -84,7 +85,7 @@ const TRAVEL = (() => {
         const k = pair(from, to), path = (r.path || []).map(p => ({ lat: p.lat, lon: p.lng }));
         const kept = (memory.get(k) || []).filter(x => Math.abs(x.at - at) > NEAR);
         memory.set(k, [...kept, {
-          at, minutes: Math.round(r.durationMillis / 60000),
+          at, got: Date.now(), minutes: Math.round(r.durationMillis / 60000),
           km: Number.isFinite(r.distanceMeters) ? r.distanceMeters / 1000 : meters(from, to) * ROAD / 1000,
           path: path.length > 1 ? path : null,
         }]);
@@ -94,8 +95,12 @@ const TRAVEL = (() => {
     try { return await job; } finally { asking.delete(id); }
   }
 
+  /* answered a moment ago, by this refresh for another order or by the one before it */
+  const justAsked = (a, b, at) => (memory.get(pair(a, b)) || []).some(x => Date.now() - x.got < JUST && Math.abs(x.at - at) < JUST);
+
   /* Asks Google for the drives that are not known yet, one after the other, because each one starts when the one
-     before it ended. {fresh: true} asks for all of them again. Returns the same as legs(), or null when a newer
+     before it ended. {fresh: true} asks again for all of them,
+     except one that was answered for the same minute less than a minute ago. Returns the same as legs(), or null when a newer
      load() took over, so that a slow answer never paints over a newer one. */
   async function load(points, departAt, stopMin, o = {}) {
     const mine = ++turn, w = walk(points, departAt, stopMin);
@@ -105,7 +110,7 @@ const TRAVEL = (() => {
     for (let s = w.next(); !s.done;) {
       const { from, to, at } = s.value;
       let l = leg(from, to, at);
-      if (!refused && (l.source === 'estimate' || o.fresh && l.source === 'google')) {
+      if (!refused && (l.source === 'estimate' || o.fresh && l.source === 'google' && !justAsked(from, to, at))) {
         /* One refusal (no quota left, no network) ends the asking: the rest would be refused too. */
         try { await ask(from, to, at); } catch { refused = true; }
         if (mine !== turn) return null;

@@ -4,6 +4,8 @@
 
 XL.edit = (() => {
   const QUICK = XL.QUICK;
+  /* the light blue of «ביקש חשבונית» is not offered next to the mark itself: a cell painted by it would only look marked */
+  const ASKED = 'BDD7EE';
   const FILLS = ['#FFF2CC', '#FCE4D6', '#E2EFDA', '#DDEBF7', '#BDD7EE', '#D9D9D9', '#F8CBAD', '#FFE699', '#C6E0B4', '#FFFFFF',
     '#C00000', '#FF0000', '#FFC000', '#FFFF00', '#92D050', '#00B050', '#00B0F0', '#0070C0', '#7030A0', '#808080'];
   const INKS = ['#000000', '#FF0000', '#C00000', '#4472C4', '#0070C0', '#70AD47', '#548235', '#7030A0', '#808080', '#FFFFFF'];
@@ -51,15 +53,15 @@ XL.edit = (() => {
     const long = setTimeout(() => { slow = true; if (xs() && XL.sheet()) XL.paintStatus(); }, 400);
     try {
       const r = await act(name, args);
-      if (r.ok && r.message) say(r.message);
+      if (r.ok && r.message) (r.read ? mustSee : say)(r.message);
       if (r.unsaved && STEP.test(name)) { stray = { name, args, unknown: !!r.unknown }; owner = S.account?.email ?? person; }
       else if (r.unsaved) lose(name, args, !r.unknown);
       else { if (r.ok || STEP.test(name)) stray = null; if (r.ok) found(name, args); } // after another change, it is not that step that would be taken back
       return r.ok || r.message ? r : { ok: false, cancelled: true, locked: !!r.locked };
     } finally { busy--; clearTimeout(long); slow = false; if (xs() && XL.sheet()) XL.paintSel(); }
   }
-  const idsOf = a => a.writes?.map(w => w.id) ?? a.ids ?? (a.stop ? [a.stop] : []);
-  const about = (name, a) => a.stop ? 'stop' : [a.file, a.month, name === 'markCells' ? 'look' : ''].join('|');
+  const idsOf = a => a.writes?.map(w => w.id) ?? a.ids ?? a.keys ?? (a.stop ? [a.stop] : []);
+  const about = (name, a) => a.stop ? 'stop' : [a.file, a.month, name === 'markCells' ? 'look' : KIND[a.mark] ? 'kind' : a.mark ?? ''].join('|');
   /* A later command on the same cells says all that there is to say about them. A look or a payment has several parts, and a color says nothing about the bold. */
   function found(name, args) {
     const ids = new Set(idsOf(args)), what = about(name, args), parts = args.stop || name === 'markCells';
@@ -79,6 +81,7 @@ XL.edit = (() => {
     lost = lost.filter(l => {
       const x = l.args.stop && !l.sure && read && byId(l.args.stop);
       if (x) { l.sure = true; return !Object.keys(l.args).every(k => k === 'stop' || k === 'answer' || x[k] === l.args[k]); }
+      if (l.args.mark && !l.sure && read) { l.sure = true; return !l.args.keys.every(k => isMarked(l.args.mark, k) === l.args.on); }
       if (!l.args.writes || l.args.file !== U.xl.f || l.args.month !== U.xl.m) return true;
       return !l.args.writes.every(w => { const p = find(w.id); return p && same(at(p.r, p.c), w.text); });
     });
@@ -183,7 +186,7 @@ XL.edit = (() => {
      and the line and the strip take no press, until a cell is pressed. */
   const NOT_YET = 'הטבלה עוד שומרת, ולכן הלחיצה לא נקלטה. לחץ שוב.', IT_MOVED = 'הטבלה זזה באותו רגע, ולכן הלחיצה לא נקלטה. לחץ שוב.', BACK = 'התא שנבחר הוא לא זה שלחצת עליו. לחץ קודם על התא הנכון.';
   const AIM = 400; // ms. What came under the mouse later than that was seen before it was pressed
-  let going = null, hands = 0, now = null, was = null, movedAt = 0, byHand = false, off = 0, told = '';
+  let going = null, hands = 0, now = null, was = null, movedAt = 0, byHand = false, off = 0;
   /* What stands where: the rows and the columns of the table, the buttons of the strip, and the line, which is of the cell that is chosen. */
   function places() {
     const box = (el, k) => { const b = el.getBoundingClientRect(); return [k, b.left, b.top, b.right, b.bottom]; }, stop = cur().stop ?? '';
@@ -204,30 +207,31 @@ XL.edit = (() => {
   document.addEventListener('scroll', e => { if (e.target === xs()) settle(false); }, true);
   addEventListener('resize', () => settle(false));
   function refuse(e, text) {
-    e.preventDefault(); e.stopPropagation(); off = performance.now(); told = text; say(text);
+    e.preventDefault(); e.stopPropagation(); off = performance.now(); say(text);
+    if (/^(copy|cut)$/.test(e.target.closest?.('#xrib [data-x]')?.dataset.x)) uncopied = true;
   }
   document.addEventListener('mousedown', e => {
     const where = !xs() || !XL.sheet() ? null : e.target.id === 'xfx' ? 'line' : e.target.closest?.('#xctx') ? (e.target.closest('button,label') ? 'strip' : null) : e.target.closest?.('#xrib [data-x]') ? 'ribbon' : e.target.closest?.('#xg,#xed,#xhd') ? 'cell' : null;
+    off = 0;
     if (!where) { if (!deaf?.lost) deaf = null; return; }
     if (e.target !== $('xed') || open?.done) {
-      const text = where !== 'cell' && (deaf?.lost || told === BACK && off && e.detail > 1) ? BACK : where === 'ribbon' ? '' : waiting() && (line.length || where === 'line' || where === 'strip' && going) ? NOT_YET
+      const text = where !== 'cell' && deaf?.lost ? BACK : where === 'ribbon' ? '' : waiting() && (line.length || where === 'line' || where === 'strip' && going) ? NOT_YET
         : was && performance.now() - movedAt < AIM && placeOf(was, e, where) !== placeOf(now, e, where) ? IT_MOVED : '';
       if (text) {
         refuse(e, text);
-        /* the first press after it was told is one that the mover meant. The second press of a double click is not that. */
-        if (text === BACK) deafen(false, true, false); else if (where !== 'strip') deafen(false, true, where === 'cell' || deaf?.lost);
+        if (where !== 'strip') deafen(false, true, where === 'cell' || deaf?.lost);
         return;
       }
     }
     deaf = null;
-    off = 0; if (where === 'cell') { going = null; hands++; } // what is on its way does not take the choice back
+    if (where === 'cell') { going = was = null; hands++; } // what is on its way does not take the choice back, and what is chosen now was seen
   }, true);
   /* What moves at once with a press or a key is the mover's own doing. What comes after a save is not. */
   const own = () => { byHand = true; setTimeout(() => { byHand = false; }, 0); };
   for (const n of ['mousedown', 'click', 'keydown']) addEventListener(n, own, true);
   /* the rest of a press that was not taken */
   for (const n of ['click', 'dblclick', 'contextmenu']) document.addEventListener(n, e => {
-    if (off && (n === 'contextmenu' || e.detail) && e.target.closest?.('#xg,#xed,#xhd,#xctx,#xfx')) { e.preventDefault(); e.stopPropagation(); }
+    if (off && (n === 'contextmenu' || e.detail) && e.target.closest?.('#xg,#xed,#xhd,#xctx,#xfx,#xrib')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   /* a button of the strip that was drawn again between the press and its end has no click of its own */
   let pressedOn = null;
@@ -260,7 +264,9 @@ XL.edit = (() => {
   /* Bold, italic and underline are of a whole cell. While a cell is open the browser would open its own window for some of them. */
   const LOOK_KEY = e => (e.ctrlKey || e.metaKey) && !e.shiftKey && !altGr(e) && /^Key[BIU]$/.test(e.code);
   /* AltGr reaches the page as Ctrl+Alt, and it types: ₪ on a Hebrew keyboard */
-  const altGr = e => e.gr ?? !!(e.getModifierState?.('AltGraph') || (e.ctrlKey && e.altKey));
+  /* On a Mac, Option with a digit is a shortcut here, and some browsers call Option AltGr. Elsewhere AltGr writes, such as ₪. */
+  const MAC = /Mac/.test(navigator.platform), DIGIT = /^(Digit|Numpad)[0-6]$/;
+  const altGr = e => e.gr ?? !!(!(MAC && e.altKey && DIGIT.test(e.code)) && (e.getModifierState?.('AltGraph') || (e.ctrlKey && e.altKey)));
 
   /* Several cells, all of them or none. ps: [{cell, r, c, v}] */
   async function writeMany(ps) {
@@ -457,7 +463,7 @@ XL.edit = (() => {
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyF') return; // the search of the sheet, in sheet.js
     e.stopPropagation();
     if (e.isComposing || !open) return;
-    if (LOOK_KEY(e)) return e.preventDefault();
+    if (LOOK_KEY(e) || MAC && e.altKey && !e.ctrlKey && !e.metaKey && DIGIT.test(e.code)) return e.preventDefault(); // Option writes a sign there
     if (!again && unheard(e)) return;
     if (waiting()) return later(e);
     const ar = ARROW[e.key], sh = e.shiftKey;
@@ -707,6 +713,8 @@ XL.edit = (() => {
     if (r.ok) last = { patch };
     drain(r.ok);
   }
+  /* the colors that were chosen by hand go, and those of the marks are seen again */
+  const plain = () => color({ fill: null, ink: null });
   /* as in Excel: it goes on for all of them, and off only when all of them have it */
   const toggleLook = k => color({ [k]: !looks().every(x => x[k]) });
   /* the look of a cell as the brush takes it. A plain cell gives the automatic look. */
@@ -717,21 +725,91 @@ XL.edit = (() => {
     if (r.ok && !r.message) say('חזר לערך האוטומטי');
     drain(r.ok);
   }
+  const paidText = (paid, owed, owes) => paid ? (owed ? 'סומן כשולם. ירד מ«גבייה» ונכנס ל«תזרים»' : 'סומן כשולם, ונכנס ל«תזרים»') : owes ? 'חזר ל«גבייה», וירד מ«תזרים»' : 'סומן «לא שולם», וירד מ«תזרים»';
+  /* the button of a message that takes back what it says */
+  const takeBack = token => token && { label: 'בטל', run: () => { sent = null; const back = async () => drain((await send('undo', { token })).ok); if (waiting()) line.push({ any: true, run: back }); else back(); } };
   async function pay(args) {
     const id = cur().stop; if (!id || busy) return;
     const x = byId(id); if (x && Object.keys(args).every(k => x[k] === args[k])) return;
     /* a debt is written only when the day is closed */
     const inDebts = () => S.debts.some(d => d.stop === id), owed = inDebts();
     const r = await send('payment', { stop: id, ...args });
-    if (r.ok && !r.message && 'paid' in args) say(args.paid ? (owed ? 'סומן כשולם. ירד מ«גבייה» ונכנס ל«תזרים»' : 'סומן כשולם, ונכנס ל«תזרים»') : inDebts() ? 'חזר ל«גבייה», וירד מ«תזרים»' : 'סומן «לא שולם», וירד מ«תזרים»',
-      r.undo && { label: 'בטל', run: () => { const back = async () => drain((await send('undo', { token: r.undo })).ok); if (waiting()) line.push({ any: true, run: back }); else back(); } });
+    if (r.ok && !r.message && 'paid' in args) say(paidText(args.paid, owed, inDebts()), takeBack(r.undo));
     if (!r.ok) XL.paintSel(); // the box in the strip goes back to what is true
     drain(r.ok);
   }
+  /* ---------- the marks of the legend ---------- */
+  /* A mark changes the thing itself, and the color follows from it here, in the app and in the files. What each cell can be marked as:
+     a certificate by its type, and a row of a customer by the payment and the invoice. */
+  const NO_MARK = { kind: 'את סוג התעודה מסמנים בתא שיש בו מספר תעודה, ב«פירוט».', unpaid: '«לא שולם» מסמנים בשורה של לקוח פרטי, ב«לקוחות».', asked: '«ביקש חשבונית» מסמנים בשורה של לקוח או של חברה, ב«לקוחות».' };
+  const askedOf = key => byId(key)?.req ?? (p => p ? !!at(p.r, p.c).asked : false)(find('invoice|' + key));
+  const isMarked = (mark, key) => KIND[mark] ? byId(key)?.kind === mark : mark === 'asked' ? askedOf(key) : !byId(key)?.paid;
+  /* [{key, t}] of the cells that are chosen: a delivery, or a company in the invoices of its month */
+  function marked(mark) {
+    const out = new Map(), rows = XL.sheet().rows;
+    for (const { cell, r } of picked()) {
+      if (KIND[mark]) { for (const p of cell.papers ?? []) out.set(p.stop, p.t || 'בלי מספר'); continue; }
+      const key = cell.id && rows[r]?.cells.find(x => x.k === 'invoice')?.id.slice(8), x = key && byId(key);
+      if (key && (mark === 'asked' || x?.priv > 0)) out.set(key, x ? who(x) : '');
+    }
+    return [...out].map(([key, t]) => ({ key, t }));
+  }
+  /* Numbers that were written by hand on a day without a delivery: there is nothing here that has a type, so they get only its color. */
+  const written = mark => KIND[mark] && U.xl.f === 'det' ? picked().filter(({ cell }) => cell.k === 'papers' && cell.t && !cell.papers?.length) : [];
+  const inkOf = mark => (S.inks[mark] ?? '').toUpperCase();
+  const canMark = mark => XL.MARKS[U.xl.f].includes(mark) && marked(mark).length + written(mark).length > 0;
+  const allMarked = mark => { const a = marked(mark), b = written(mark); return a.length + b.length > 0 && a.every(x => isMarked(mark, x.key)) && b.every(({ cell }) => (bare(cell.ink) || S.inks.delivery) === inkOf(mark)); };
+  /* what each certificate shows now, so what another device changed while a menu or a question is open is not written over */
+  const seenOf = keys => Object.fromEntries(keys.map(byId).filter(Boolean).map(x => [x.id, { kind: x.kind, name: x.name, addr: x.addr, phone: x.phone }]));
+  /* A second press on the same mark while the first was on its way, or right after it as in a double click, is one press: it
+     would take off what the first one put. */
+  let sent = null;
+  const twice = (mark, keys) => !!sent && sent.is === mark + keys && came() < Math.max(sent.till, sent.from + 500);
+  /* spot: where a menu opens. keys: it was asked for from the keyboard. */
+  function putMark(mark, spot, keys) {
+    if (busy) return;
+    const on = XL.MARKS[U.xl.f].includes(mark) ? marked(mark) : [];
+    if (!on.length && written(mark).length) return color({ ink: inkOf(mark) });
+    if (!on.length) return say(NO_MARK[KIND[mark] ? 'kind' : mark]);
+    const s = rng(), many = on.length > 1, all = on.map(x => x.key), was = seenOf(all);
+    if (twice(mark, all)) return;
+    if (!many) return setMark(mark, all, spot, keys, was);
+    /* one cell with several certificates: which of them */
+    if (KIND[mark] && s.r1 === s.r2 && s.c1 === s.c2) return pop(`<div class="ph2">מה לסמן «${MARK[mark]}»?</div>` + mi('markof', '', on.length === 2 ? 'שתי התעודות' : `כל ${on.length} התעודות`, '', esc(JSON.stringify([mark, all, was])))
+      + '<hr>' + on.map(x => mi('markof', isMarked(mark, x.key) ? 'check' : '', `<b class="${MARK_CLASS[byId(x.key)?.kind ?? 'delivery']}">${esc(x.t)}</b>`, '', esc(JSON.stringify([mark, [x.key], was])))).join(''), spot, keys);
+    const off = !KIND[mark] && all.every(k => isMarked(mark, k)), rooms = KIND[mark] && mark !== 'transfer' ? all.filter(k => byId(k)?.kind === 'transfer').length : 0;
+    const more = [rooms && `${rooms === 1 ? 'אחת מהן היא עכשיו' : `${rooms} מהן הן עכשיו`} «${KIND.transfer}», והשם והכתובת יישארו של התצוגה.`, written(mark).length && 'מספרים שנכתבו ביד ביום בלי אספקה לא ישתנו. אפשר לסמן אותם לבד.'].filter(Boolean);
+    ask(`${off ? 'להוריד את הסימון' : 'לסמן'} «${MARK[mark]}» ${off ? 'מ' : 'ב'}-${on.length} ${KIND[mark] ? 'תעודות' : 'שורות'}?`, [...more, 'אפשר להחזיר ב-Ctrl+Z.'].join(' '), [
+      [off ? 'הורד' : 'סמן', '', () => { focusGrid(); setMark(mark, all, spot, true, was); }], ['ביטול', '', focusGrid]]);
+  }
+  function setMark(mark, keys, spot, byKeys, was) {
+    const on = !keys.every(k => isMarked(mark, k));
+    /* a certificate always has a type, so a type is changed by choosing another */
+    if (KIND[mark] && !on) return say(keys.length > 1 ? `התעודות כבר מסומנות «${KIND[mark]}».` : `התעודה כבר מסומנת «${KIND[mark]}».`);
+    const go = (v, icon, label) => mi('markdo', icon, label, '', esc(JSON.stringify(v)));
+    if (mark === 'transfer') return pop('<div class="ph2">לאיזו תצוגה ההעברה?</div>' + KEYS.map(k => go({ mark, keys, on, room: k, was }, '', CO[k])).join(''), spot, byKeys);
+    /* whether it was paid is never guessed: the way is asked, unless «לא שולם» was only written here over a payment */
+    if (mark === 'unpaid' && !on && !keys.every(k => byId(k)?.wasPaid)) return pop('<div class="ph2">איך שולם?</div>' + METHODS.filter(m => m !== 'אחר').map(m => go({ mark, keys, on, method: m }, keys.every(k => byId(k)?.method === m) ? 'check' : '', m)).join(''), spot, byKeys);
+    return sendMark({ mark, keys, on, ...KIND[mark] ? { was } : {} });
+  }
+  async function sendMark(args) {
+    if (busy) return;
+    const { mark, keys, on } = args, one = keys.length === 1, inDebts = () => S.debts.some(d => keys.includes(d.stop)), owed = inDebts();
+    const left = mark === 'transfer' && keys.some(k => byId(k)?.kind !== mark), mine = sent = { is: mark + keys, from: came(), till: Infinity };
+    const r = await send('mark', { ...where(), ...args }).finally(() => { mine.till = performance.now(); });
+    if (r.ok) last = { mark }; else if (sent === mine) sent = null;
+    if (r.ok && (!r.message || r.read)) say(KIND[mark] ? (one ? `סומנה «${KIND[mark]}»` : `${keys.length} תעודות סומנו «${KIND[mark]}»`) + (left ? `. במקום ${one ? 'הלקוח' : 'הלקוחות'} נרשמה התצוגה של ${CO[args.room]}` : '')
+      : mark === 'asked' ? (on ? 'סומן «ביקש חשבונית»' : 'הסימון «ביקש חשבונית» ירד') : paidText(!on, owed, inDebts()), takeBack(r.undo));
+    if (!r.ok) XL.paintSel();
+    drain(r.ok);
+  }
+  /* the type of one certificate, from its button above the table */
+  const kindMenu = (key, el) => pop('<div class="ph2">סוג התעודה</div>' + Object.keys(KIND).map(k => mi('markof', isMarked(k, key) ? 'check' : '', markH(k), '', esc(JSON.stringify([k, [key], seenOf([key])])))).join(''), el);
   async function step(name, args = {}) {
     if (busy) return;
     const s = XL.sheet();
     if (!(name === 'sheetRedo' ? s.canRedo : s.canUndo)) return;
+    sent = null; // the mark may be put again right after it
     const r = await send(name, args);
     if (r.ok && !r.message) unsay();
     if (r.ok && r.month && r.month !== U.xl.m) XL.open(U.xl.f, { m: r.month });
@@ -741,6 +819,7 @@ XL.edit = (() => {
   async function again() {
     if (!last || busy) return;
     if (last.patch) return color(last.patch);
+    if (last.mark) return putMark(last.mark, ...spotOf());
     const g = rng(), ps = plan([[last.v]], g); if (ps) drain(await writeMany(ps));
   }
 
@@ -765,16 +844,19 @@ XL.edit = (() => {
     pop(`<div class="ph2">${bg ? 'צבע מילוי' : 'צבע גופן'}</div><div class="sws">${(bg ? FILLS : INKS).map(c => sw(x, c)).join('')}</div><hr>` + mi(x, '', bg ? 'ללא מילוי' : 'צבע אוטומטי'), el);
   }
   function cellMenu(x, y, keys) {
-    const cell = cur(), d = cell.stop && byId(cell.stop), ps = picked();
+    const cell = cur(), d = cell.stop && byId(cell.stop), ps = picked(), can = XL.MARKS[U.xl.f].filter(canMark);
     pop(mi('cut', 'cut', 'גזור', 'Ctrl+X') + mi('copy', 'copy', 'העתק', 'Ctrl+C') + (clip ? mi('paste', 'paste', 'הדבק', 'Ctrl+V') : '') + mi('clear', 'x', 'נקה תוכן', 'Delete')
-      + '<hr><div class="ph2">צבע מהיר</div><div class="sws">' + QUICK.map(([n, c]) => sw('quick', c, n)).join('') + FILLS.slice(0, 6).filter(c => !QUICK.some(([, q]) => q === bare(c))).map(c => sw('setbg', c)).join('') + '</div>'
+      + (can.length ? '<hr><div class="ph2">סימון</div>' + can.map(k => mi('mark', allMarked(k) ? 'check' : '', markH(k), 'Alt+' + (Object.keys(MARK).indexOf(k) + 1), k)).join('') : '')
+      + '<hr><div class="ph2">צבע אחר</div><div class="sws">' + QUICK.filter(([, c]) => c !== ASKED).map(([n, c]) => sw('quick', c, n)).join('') + FILLS.slice(0, 6).filter(c => bare(c) !== ASKED && !QUICK.some(([, q]) => q === bare(c))).map(c => sw('setbg', c)).join('') + '</div>'
       + (ps.some(p => p.cell.dyed) ? mi('autofmt', '', 'חזרה לצבע האוטומטי') : '')
       + (ps.some(p => p.cell.man) ? mi('auto', 'undo', 'חזרה לערך האוטומטי') : '')
-      + (d ? '<hr>' + mi('paid', 'check', d.paid ? 'סמן «לא שולם»' : 'סמן «שולם»', '', d.paid ? '0' : '1') + mi('openstop', 'route', 'פתח את האספקה') : ''), { x, y }, keys);
+      + (d ? '<hr>' + (d.paid ? '' : mi('paid', 'wallet', 'סמן «שולם»', '', '1')) + mi('openstop', 'route', 'פתח את האספקה') : ''), { x, y }, keys);
   }
+  /* next to the cell, for what was asked from the keyboard */
+  const spotOf = () => { const s = pos(), b = XL.td(s.r, s.c).getBoundingClientRect(); return [{ x: b.right, y: b.bottom }, true]; };
   function menuKey() {
-    const s = pos(), td = XL.td(s.r, s.c), b = td.getBoundingClientRect(); ownMenu = Date.now();
-    cellMenu(b.right, b.bottom, true);
+    const [b] = spotOf(); ownMenu = Date.now();
+    cellMenu(b.x, b.y, true);
   }
   /* the browser sends its own menu after the menu key, and the sheet already opened one */
   document.addEventListener('contextmenu', e => { if (Date.now() - ownMenu < 1000) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -790,7 +872,9 @@ XL.edit = (() => {
     fillmenu: (v, el) => colorMenu(true, el), inkmenu: (v, el) => colorMenu(false, el),
     setbg: v => { if (v) lastFill = v; bars(); return color({ fill: bare(v) }); },
     setfc: v => { if (v) lastInk = v; bars(); return color({ ink: bare(v) }); },
-    quick: v => color({ fill: bare(v) }),
+    quick: v => v ? color({ fill: bare(v) }) : plain(),
+    /* a button of a menu is not there any more when its turn comes, so the next menu opens next to the cell */
+    mark: (v, el) => putMark(v, ...(el?.isConnected ? [el] : spotOf())), markof: v => { const [mark, keys, was] = JSON.parse(v); if (!twice(mark, keys)) setMark(mark, keys, ...spotOf(), was); }, markdo: v => sendMark(JSON.parse(v)), kindmenu: kindMenu,
     clear, auto: restore, autofmt: () => color(lookOf({})),
     paid: v => pay({ paid: v === '1' }), req: (v, el) => pay({ req: el.checked }), method: v => pay({ method: v }),
     keys: keysMenu, copyall: copyAll, resend, giveup: () => { lost = []; stray = null; XL.paintSel(); },
@@ -799,14 +883,14 @@ XL.edit = (() => {
   /* the list of shortcuts: the same keys as Excel, so nothing has to be learned again */
   function keysMenu() {
     const K = [
-      ['ניווט', [['חץ', 'תא אחד לכל כיוון'], ['Tab | Shift+Tab', 'התא הבא או הקודם בשורה'], ['Enter | Shift+Enter', 'למטה או למעלה'], ['Ctrl+חץ', 'לקצה הנתונים'], ['Ctrl+Home | Ctrl+End', 'לתחילת הגיליון או לסופו'], ['PageDown | PageUp', 'מסך למטה או למעלה']]],
+      ['ניווט', [['חץ', 'תא אחד לכל כיוון'], ['Tab | Shift+Tab', 'התא הבא או הקודם'], ['Enter | Shift+Enter', 'למטה או למעלה'], ['Ctrl+חץ', 'לקצה הנתונים'], ['Ctrl+Home | Ctrl+End', 'תחילה או סוף'], ['PageDown | PageUp', 'מסך למטה או למעלה']]],
       ['בחירה', [['Shift+חץ', 'הרחבת הבחירה'], ['גרירה בעכבר', 'בחירת טווח'], ['Ctrl+A', 'כל הגיליון'], ['Ctrl+Space', 'עמודה שלמה'], ['Shift+Space', 'שורה שלמה']]],
       ['עריכה', [['הקלדה', 'מחליפה את מה שבתא'], ['F2', 'עריכה בתוך התא'], ['לחיצה כפולה', 'עריכה בתוך התא'], ['Delete', 'ניקוי התאים שנבחרו'], ['Esc', 'ביטול העריכה'], ['Space', 'סימון ✓ בעמודת «נשלח»']]],
-      ['העתקה', [['Ctrl+C', 'העתקה'], ['Ctrl+X', 'גזירה'], ['Ctrl+V', 'הדבקה, גם מאקסל'], ['Ctrl+D', 'מילוי למטה'], ['Ctrl+R', 'מילוי הצידה'], ['גרירת הריבוע הקטן', 'משיכת הערך לתאים סמוכים']]],
-      ['עיצוב וצבעים', [['Ctrl+B', 'מודגש'], ['Ctrl+I', 'נטוי'], ['Ctrl+U', 'קו תחתון'], ...QUICK.map(([n], i) => ['Alt+' + (i + 1), 'צבע מהיר: ' + n]), ['Alt+0', 'ללא צבע'], ['F4', 'שוב אותה פעולה, למשל אותו צבע']]],
+      ['העתקה', [['Ctrl+C', 'העתקה'], ['Ctrl+X', 'גזירה'], ['Ctrl+V', 'הדבקה, גם מאקסל'], ['Ctrl+D', 'מילוי למטה'], ['Ctrl+R', 'מילוי הצידה'], ['גרירת הריבוע הקטן', 'משיכה לתאים סמוכים']]],
+      ['סימונים ועיצוב', [['Ctrl+B', 'מודגש'], ['Ctrl+I', 'נטוי'], ['Ctrl+U', 'קו תחתון'], ...Object.keys(MARK).map((k, i) => ['Alt+' + (i + 1), markH(k)]), ['Alt+0', 'ללא צבע'], ['F4', 'שוב אותה פעולה, למשל אותו צבע']]],
       ['כללי', [['Ctrl+Z', 'ביטול'], ['Ctrl+Y', 'ביצוע שוב'], ['Ctrl+F', 'חיפוש בגיליון'], ['לחיצה ימנית', 'תפריט הפעולות של התא']]],
     ];
-    const cap = t => /[א-ת]/.test(t) && !t.includes('+') ? `<span class="kw">${t}</span>`
+    const cap = t => /[א-ת]/.test(t) && t !== 'חץ' && !t.includes('+') ? `<span class="kw">${t}</span>`
       : `<span dir="ltr">${t.split('+').map(x => `<kbd>${x}</kbd>`).join('<i>+</i>')}</span>`;
     const m = $('modal');
     m.innerHTML = `<div class="dlg wide" role="dialog" aria-modal="true" aria-label="קיצורי מקלדת"><h2>קיצורי מקלדת</h2>
@@ -837,7 +921,7 @@ XL.edit = (() => {
   }
   function command(name, v, el) {
     const done = CMD[name](v, el);
-    if (!/menu$|^openstop$|^clear$/.test(name)) focusGrid();
+    if (!/menu$|^openstop$|^clear$/.test(name) && $('pop').hidden) focusGrid();
     return done;
   }
   /* what only this file knows, shown on the buttons and the status line that sheet.js drew */
@@ -849,6 +933,7 @@ XL.edit = (() => {
     const x = cur(), on = { b: !!x.bold, i: !!x.italic, u: !!x.underline, alR: x.align === 'right', alC: !x.align || x.align === 'center', alL: x.align === 'left' };
     for (const k in on) b(k).setAttribute('aria-pressed', on[k]);
     $('xfs').value = x.size || 11;
+    for (const m of rib.querySelectorAll('[data-x=mark]')) { m.classList.toggle('off', !canMark(m.dataset.v)); m.setAttribute('aria-pressed', allMarked(m.dataset.v)); }
   }
   function picked1() { if (!painter) return; if (waiting()) return say(NOT_DONE); const p = painter; painter = null; state(); color(p); }
 
@@ -859,7 +944,7 @@ XL.edit = (() => {
     if (e.repeat && LOOK_KEY(e)) return e.preventDefault(); // a key that is held down is one press
     if (!e.again && unheard(e)) return;
     if (waiting()) return later(e);
-    if (e.altKey && !mod && !gr && /^(Digit|Numpad)[0-4]$/.test(code)) { e.preventDefault(); const i = +code.slice(-1); color({ fill: i ? bare(QUICK[i - 1][1]) : null }); return; }
+    if (e.altKey && !mod && !gr && DIGIT.test(code)) { e.preventDefault(); const i = +code.slice(-1); if (i) putMark(Object.keys(MARK)[i - 1], ...spotOf()); else plain(); return; }
     if (mod) {
       /* The browser answers these with its own events, further up. Where it sends none for a table, what is in the sheet still works. */
       if (!sh && (code === 'KeyC' || code === 'KeyX')) { if (e.again) return copy(code === 'KeyX'); const t = Date.now(); clearTimeout(late); late = setTimeout(() => { if (copied < t && active()) copy(code === 'KeyX'); }, 150); return; }
@@ -923,7 +1008,7 @@ XL.edit = (() => {
     if (!lost.length && !stray) return;
     const n = lost.length, was = unsaved(); check();
     for (const l of lost) if (l.args.stop || l.args.file === U.xl.f && l.args.month === U.xl.m) for (const id of idsOf(l.args)) {
-      const p = l.args.stop ? find(id, (cell, c) => cell.stop === id && isMethod(cell, c)) : find(id), td = p && XL.td(p.r, p.c); if (!td) continue;
+      const p = l.args.stop || l.args.mark === 'unpaid' ? find(id, (cell, c) => cell.stop === id && isMethod(cell, c)) : l.args.mark === 'asked' ? find('invoice|' + id) : l.args.mark ? find(id, cell => cell.papers?.some(p => p.stop === id)) : find(id), td = p && XL.td(p.r, p.c); if (!td) continue;
       td.classList.add('lost'); td.title = LOCK.on() || l.vs[id] === undefined ? 'השינוי כאן לא נשמר' : l.vs[id] === '' ? 'המחיקה כאן לא נשמרה' : `«${l.vs[id]}» לא נשמר`;
     }
     if (n !== lost.length || was !== unsaved()) XL.paintStatus();

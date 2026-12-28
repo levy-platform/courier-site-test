@@ -8,6 +8,10 @@ const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמיש�
 const CO = { furn: 'פנטהאוז רהיטים', cont: 'פנטהאוז קונטרקט', basic: 'פנטהאוז בייסיק' };
 const KEYS = ['furn', 'cont', 'basic'];
 const KIND = { delivery: 'תעודת משלוח', order: 'הזמנה', transfer: 'העברה בין מחסנים', service: 'קריאת שירות' };
+/* The marks of the mover's legend, by the names and in the order of the app: four types of a certificate, a payment that was not
+   received, and an invoice that was asked for. MARK_CLASS is the look of each, the same on every screen. */
+const MARK = { ...KIND, unpaid: 'לא שולם', asked: 'ביקש חשבונית' }, MARK_CLASS = { ...Object.fromEntries(Object.keys(KIND).map(k => [k, 'k-' + k])), unpaid: 'due', asked: 'asked' };
+const markH = k => `<b class="mk ${MARK_CLASS[k]}">${MARK[k]}</b>`;
 const METHODS = ['ביט', 'פייבוקס', 'העברה', 'אחר'];
 
 /* [lon, lat, name] */
@@ -66,7 +70,7 @@ function takeSnapshot() { S = ENGINE.snapshot(); TODAY = S.today ?? TODAY; }
 
 const byId = id => S.d.find(x => x.id === id);
 /* a customer whose name was erased is still a customer */
-const who = x => x.name || (x.kind === 'transfer' ? 'העברת מחסן' + (x.co ? ' · ' + CO[x.co] : '') : 'ללא שם');
+const who = x => x.name || (x.kind === 'transfer' ? KIND.transfer + (x.co ? ' · ' + CO[x.co] : '') : 'ללא שם');
 /* the customer of a debt. The server writes «בלי שם» for one without a name, as the app's own debts have it. */
 const debtName = x => { const s = byId(x.stop); return x.name && x.name !== 'בלי שם' ? x.name : s ? who(s) : 'ללא שם'; };
 const live = x => x.done && !x.fail;

@@ -4,7 +4,7 @@
 
 const P = {}, ACT = {};
 /* the commands that read or change a sum, as the engine has them */
-const MONEY_CMD = /^(cells|restoreCells|markCells|payment|sheetUndo|sheetRedo|debtPaid|companyPaid|companyUnpaid|cert.*)$/;
+const MONEY_CMD = /^(cells|restoreCells|markCells|payment|mark|sheetUndo|sheetRedo|debtPaid|companyPaid|companyUnpaid|cert.*)$/;
 const many = (n, one, plural) => n === 1 ? one : n + ' ' + plural;
 const stopsT = n => many(n, 'עצירה אחת', 'עצירות');
 const delT = n => many(n, 'אספקה אחת', 'אספקות');

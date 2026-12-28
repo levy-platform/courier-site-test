@@ -40,7 +40,8 @@ const XL = (() => {
     cust: { name: y => 'ת לקוחות ' + y, tab: 'לקוחות ' },
   };
   const ORDER = Object.keys(FILES);
-  /* the mover's own legend, as one-click colors */
+  /* The marks that have a meaning in each table. A sum of «תזרים» is of several deliveries, so nothing there is marked by one. */
+  const MARKS = { cash: [], det: Object.keys(KIND), cust: ['unpaid', 'asked'] };
   /* the fills of the app, by the names of their colors only: a color has no meaning of its own */
   const QUICK = [['צהוב', 'FFF2CC'], ['תכלת', 'BDD7EE'], ['ירוק', 'E2EFDA'], ['כתום', 'F8CBAD']];
   const EXTRA = 4, DEFW = 74, MINROWS = 46, HEADW = 34, HEADH = 22, NONE = { id: null, t: '', raw: '', k: 'none', edit: false, canBeEmpty: true, num: false, stop: null, day: null };
@@ -185,7 +186,7 @@ const XL = (() => {
     hd.style.right = b.r + b.w - 4 + 'px'; hd.style.top = b.t + b.h - 4 + 'px';
     $('xname').value = L(X.c) + (X.r + 1);
     if (document.activeElement !== $('xfx')) $('xfx').value = cur().raw ?? '';
-    status(); strip();
+    marks(); status(); strip();
     const q = s => $('xrib').querySelector(`[data-x="${s}"]`);
     q('undo').disabled = !sheet.canUndo; q('redo').disabled = !sheet.canRedo;
     XL.edit?.painted?.();
@@ -239,7 +240,7 @@ const XL = (() => {
       const html = `<b>${esc(who(s))}</b><span class="mu">${dd(s.day)}</span>`
         + (s.priv > 0 ? `<span class="seg"><button type="button" data-x="paid" data-v="1" aria-pressed="${!!s.paid}">שולם</button><button type="button" data-x="paid" data-v="" aria-pressed="${!s.paid}">לא שולם</button></span>` : '')
         + (some ? `<span class="mu">התקבלו ${nis(s.got)} מתוך ${nis(s.priv)}</span>` : '')
-        + `<label><input type="checkbox" id="xreq" ${s.req ? 'checked' : ''}> הלקוח מבקש חשבונית</label>${back}
+        + `<label><input type="checkbox" id="xreq" ${s.req ? 'checked' : ''}> ${MARK.asked}</label>${back}
         <button type="button" class="lnk" data-x="openstop" style="margin-inline-start:auto">פתח את האספקה ${ic('chevL', 14)}</button>`;
       /* the same buttons stay, so a press that is in its middle is not lost */
       if (el._html !== html || !$('xreq')) { el.innerHTML = html; el._html = html; $('xreq').onchange = e => XL.edit.ribbon('req', e.target); }
@@ -250,6 +251,10 @@ const XL = (() => {
         + ps.slice(0, 4).map(p => `<span class="chip">${esc(who(p))} · ${nis(k === 'recv' ? p.got : p.cos[k])}</span>`).join('') + (ps.length > 4 ? `<span class="mu">ועוד ${ps.length - 4}</span>` : '')
         : '<span class="mu">אין אספקות מאחורי התא הזה.' + (x.hidden ? '' : ' מה שייכתב כאן יירשם ליום, בלי לקוח.') + '</span>')
         + (x.man ? '<span class="chip b">תיקון ידני</span>' : '') + back;
+    } else if (x.papers?.length) {
+      const of = p => byId(p.stop)?.kind ?? 'delivery';
+      el.innerHTML = '<span class="mu">סוג התעודה:</span>' + x.papers.slice(0, 4).map(p => `<button type="button" class="chip" data-x="kindmenu" data-v="${esc(p.stop)}" title="שינוי הסוג של ${esc(p.t) || 'התעודה'}"><b class="${MARK_CLASS[of(p)]}">${esc(p.t) || 'בלי מספר'} ${KIND[of(p)]}</b> ${ic('chevD', 11)}</button>`).join('')
+        + (x.papers.length > 4 ? `<span class="mu">ועוד ${x.papers.length - 4}</span>` : '') + back;
     } else if (x.k === 'papers') el.innerHTML = '<span class="mu">מספרי התעודות של היום. הצבע נקבע לפי סוג התעודה, כמו במקרא.</span>' + back;
     else el.innerHTML = `<span class="mu">${x.edit ? 'הקלדה כותבת ישר בתא. לחיצה ימנית פותחת עוד פעולות.' : x.num ? 'הסכום הזה מתעדכן לבד.' : x.id && x.t ? 'התא הזה מתמלא לבד.' : 'אין מה למלא בתא הזה.'}</span>` + back;
   }
@@ -266,9 +271,16 @@ const XL = (() => {
       + g(`<button type="button" class="xb col" data-x="fill" title="צבע מילוי" aria-label="צבע מילוי">${ic('bucket', 16)}<span class="bar" id="xfillbar" style="background:#FFF2CC"></span></button><button type="button" class="xb dd" data-x="fillmenu" aria-label="עוד צבעי מילוי">${ic('chevD', 12)}</button>`
         + `<button type="button" class="xb col" data-x="ink" title="צבע גופן" aria-label="צבע גופן">${ic('fontA', 16)}<span class="bar" id="xinkbar" style="background:#FF0000"></span></button><button type="button" class="xb dd" data-x="inkmenu" aria-label="עוד צבעי גופן">${ic('chevD', 12)}</button>`)
       + g(b('alR', 'alR', 'יישור לימין') + b('alC', 'alC', 'מרכוז') + b('alL', 'alL', 'יישור לשמאל'))
-      + '<div class="g" role="group" aria-label="צבעים מהירים">' + QUICK.map(([n, c], i) => `<button type="button" class="xq" data-x="quick" data-v="${c}" title="צבע מהיר: ${n} (Alt+${i + 1})"><i style="background:#${c}"></i>${n}</button>`).join('')
-        + '<button type="button" class="xq" data-x="quick" data-v="" title="ללא צבע (Alt+0)"><i class="no"></i>ללא צבע</button></div>';
+      + '<div class="g" role="group" aria-label="סימונים" id="xmarks"></div>';
+    marks();
     $('xfs').onchange = e => XL.edit?.ribbon?.('size', { dataset: { v: e.target.value } }); // as it is now: writing an open cell draws the buttons again
+  }
+  /* each table has its own. The buttons are drawn only when the table is another one, so a press that is in its middle is not lost */
+  function marks() {
+    const el = $('xmarks'); if (!el || el.dataset.f === X.f) return;
+    el.dataset.f = X.f;
+    el.innerHTML = MARKS[X.f].map(k => `<button type="button" class="xq" data-x="mark" data-v="${k}" title="סימון: ${MARK[k]} (Alt+${Object.keys(MARK).indexOf(k) + 1})">${markH(k)}</button>`).join('')
+      + '<button type="button" class="xq" data-x="quick" data-v="" title="ללא צבע שנבחר ביד (Alt+0)"><i class="no"></i>ללא צבע</button>';
   }
   const fileTabs = () => ORDER.map(k => `<button type="button" class="ft" role="tab" data-xf="${k}" aria-selected="${k === X.f}" title="${FILES[k].name(yearOf(X.m))}.xlsx">${ic('xls', 17)}${FILES[k].name(yearOf(X.m))}</button>`).join('');
   function tabs() {
@@ -547,7 +559,7 @@ const XL = (() => {
       <div class="xstat" id="xstat"></div></div>`;
   }
   return {
-    html, mount, paint, paintSel, paintStatus: status, select, sel: rng, cell, cells, td, place, reveal, focus, scale, open, find, QUICK,
+    html, mount, paint, paintSel, paintStatus: status, select, sel: rng, cell, cells, td, place, reveal, focus, scale, open, find, QUICK, MARKS,
     sheet: () => sheet, file: () => X.f, month: () => X.m, rows: () => nR, cols: () => nC, zoom: () => X.zoom,
     /* the row of a delivery in «לקוחות» of its month, or 0 when it has no row there */
     rowOf(id) { const s = byId(id); return s ? Math.max(0, ENGINE.sheet('cust', monOf(s.day)).rows.findIndex(r => r.cells.some(x => x.stop === id))) : 0; },

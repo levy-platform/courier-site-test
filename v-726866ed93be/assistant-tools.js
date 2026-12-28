@@ -82,7 +82,7 @@ const AssistantTools = (() => {
   /* ---- one delivery in one line ---- */
   const companies = x => KEYS.filter(k => x.cos[k] > 0);
   /* a transfer is called by its companies, and a stop can have several */
-  const title = x => !x.name && x.kind === 'transfer' && companies(x).length > 1 ? 'העברת מחסן · ' + companies(x).map(k => CO[k]).join(', ') : who(x);
+  const title = x => !x.name && x.kind === 'transfer' && companies(x).length > 1 ? KIND.transfer + ' · ' + companies(x).map(k => CO[k]).join(', ') : who(x);
   const toCompanies = (x, f) => companies(x).length > 1 ? companies(x).map(k => `${CO[k]} ${nis(f(x, k))}`).join(', ') : nis(f(x)) + ' לחברה';
   /* what the mover typed may hold a phone or the address, and those stay on the screen */
   const note = x => [x.addr, x.street].filter(Boolean).reduce((s, a) => s.replaceAll(a, '(כתובת)'), x.note ?? '').replace(/\+?\d(?:[\s().-]*\d){6,}/g, '(טלפון)');

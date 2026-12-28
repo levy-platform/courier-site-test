@@ -74,7 +74,7 @@ function histRows() {
   /* words look in every month that is here; without them it is the month above */
   const list = S.d.filter(x => x.done && (q || monOf(x.day) === m)
     && (!U.hist.kind || x.kind === U.hist.kind)
-    && (!U.hist.st || (U.hist.st === 'unpaid' ? x.priv > 0 && !x.paid : x.fail))
+    && (!U.hist.st || (U.hist.st === 'unpaid' ? x.priv > 0 && !x.paid : U.hist.st === 'asked' ? x.req : x.fail))
     && (!q || found(x)))
     .sort((a, b) => b.day - a.day || (b.t || 0) - (a.t || 0));
   const all = `מ${mtitle(Math.max(S.from, S.first ?? 0))} ועד היום`;
@@ -87,7 +87,7 @@ function histRows() {
     const cos = KEYS.filter(k => k in x.cos);
     return `<tr class="go" tabindex="0" data-act="day" data-day="${x.day}" data-stop="${esc(x.id)}"><td>${dyear(x.day)}</td><td><b>${esc(who(x))}</b><small>${esc(x.addr)}</small></td>
     <td>${certH(x)}${x.certId ? ` <button type="button" class="ib certv" data-act="viewcert" data-id="${esc(x.id)}" aria-label="צפייה בתעודה" title="צפייה בתעודה">${ic('doc', 15)}</button>` : ''}<small>${KIND[x.kind] ?? ''}</small></td><td>${cos.map(k => `<div>${CO[k]}</div>`).join('') || (x.kind === 'transfer' ? CO[x.co] ?? '' : '<span class="mu">פרטי</span>')}</td><td class="num">${x.priv ? nis(x.priv) : ''}</td><td class="num">${cos.map(k => `<div>${x.cos[k] ? nis(x.cos[k]) : '&nbsp;'}</div>`).join('')}</td>
-    <td>${x.fail ? `<span class="st att">נכשלה</span>${x.priv && !x.paid ? '<small class="due">לא שולם</small>' : ''}` : x.priv ? (x.paid ? '<span class="st ok">שולם</span>' : `<span class="st bad due">לא שולם</span>${x.got > 0 ? `<small>התקבלו ${nis(x.got)}</small>` : ''}`) : cos.length ? '<span class="st">לחברה</span>' : '<span class="st">בלי תשלום</span>'}</td></tr>`;
+    <td>${x.fail ? `<span class="st att">נכשלה</span>${x.priv && !x.paid ? '<small class="due">לא שולם</small>' : ''}` : x.priv ? (x.paid ? '<span class="st ok">שולם</span>' : `<span class="st bad due">לא שולם</span>${x.got > 0 ? `<small>התקבלו ${nis(x.got)}</small>` : ''}`) : cos.length ? '<span class="st">לחברה</span>' : '<span class="st">בלי תשלום</span>'}${x.req ? `<small><span class="asked">${MARK.asked}</span></small>` : ''}</td></tr>`;
   }).join('')
     || `<tr><td colspan="7" class="empty">${q || U.hist.kind || U.hist.st ? 'לא נמצאו אספקות.' : `אין אספקות ב${mtitle(m)}.`}</td></tr>`;
 }
@@ -102,7 +102,7 @@ P.history = {
           <tfoot><tr><td colspan="2">סה״כ ${mname(m)}</td><td>${stops.length}${unmade ? `<small>${unmade === 1 ? 'אחת' : unmade} בלי רישום מסירה</small>` : ''}</td><td class="num">${nis(total('recv', m))}</td><td class="num">${nis(coTotal(m))}</td><td class="num">${nis(allTotal(m))}</td><td></td></tr></tfoot></table>` : `<div class="empty">אין ימי עבודה ב${mtitle(m)}.</div>`}</div>`
         : `<div class="filters"><div class="srch">${ic('search', 16)}<input id="h-q" value="${esc(U.hist.q)}" placeholder="חיפוש לפי שם, כתובת, טלפון או תעודה" aria-label="חיפוש באספקות" autocomplete="off" dir="auto"></div>
             <select class="inp" id="h-kind" aria-label="סוג התעודה">${o('', 'כל הסוגים', U.hist.kind)}${Object.entries(KIND).map(([k, v]) => o(k, v, U.hist.kind)).join('')}</select>
-            <select class="inp" id="h-st" aria-label="מצב">${o('', 'כל המצבים', U.hist.st)}${o('unpaid', 'לא שולם', U.hist.st)}${o('fail', 'נכשלה', U.hist.st)}</select>
+            <select class="inp" id="h-st" aria-label="מצב">${o('', 'כל המצבים', U.hist.st)}${o('unpaid', MARK.unpaid, U.hist.st)}${o('asked', MARK.asked, U.hist.st)}${o('fail', 'נכשלה', U.hist.st)}</select>
             <span class="grow"></span><span class="meta" id="h-n" role="status"></span></div>
           <div class="frame"><table class="t"><thead><tr><th>תאריך</th><th>לקוח</th><th>תעודה</th><th>חברה</th><th class="num">מהלקוח</th><th class="num">לחברה</th><th>מצב</th></tr></thead><tbody id="h-body"></tbody></table></div>
           <p class="note" id="h-more" hidden><button type="button" class="lnk" data-act="histmore">חיפוש גם בחצי השנה שלפני כן</button></p>`}

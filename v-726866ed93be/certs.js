@@ -203,7 +203,7 @@ const CERTS = (() => {
   /* ---- the list ---- */
   function rowHtml(c) {
     const d = drafts.get(c.id), s = c.state === 'ready' && c.kind !== 'transfer' && spots.get(c.addr.trim()), near = s?.at?.not ? LOCATE.text(s.at) : '', kind = c.askKind ? '' : c.kind, more = [c.cert && `<span${kind ? ` class="k-${kind}"` : ''}>תעודה ${esc(c.cert)}</span>`, ['order', 'service'].includes(kind) && KIND[kind], c.pages.length > 1 && c.pages.length + ' עמודים'].filter(Boolean).join(' · ');
-    return `<div class="srow cr" role="option" id="cr-${esc(c.id)}" data-act="certpick" data-id="${esc(c.id)}" tabindex="${c.id === cur ? 0 : -1}" aria-selected="${c.id === cur}"><div class="sm"><b>${esc(c.name || (c.kind === 'transfer' && c.co ? 'העברת מחסן · ' + CO[c.co] : c.label))}</b>
+    return `<div class="srow cr" role="option" id="cr-${esc(c.id)}" data-act="certpick" data-id="${esc(c.id)}" tabindex="${c.id === cur ? 0 : -1}" aria-selected="${c.id === cur}"><div class="sm"><b>${esc(c.name || (c.kind === 'transfer' && c.co ? KIND.transfer + ' · ' + CO[c.co] : c.label))}</b>
       ${c.addr ? `<small>${esc(c.addr)}</small>` : ''}${near ? `<small class="why" data-near="${esc(c.addr.trim())}">${esc(near)}</small>` : ''}${more ? `<small>${more}</small>` : ''}${c.reason && c.state !== 'ready' ? `<small class="why${c.state === 'reading' ? ' calm' : ''}">${esc(c.reason)}</small>` : ''}${changedIn(d) ? '<small class="ed">יש שינוי שלא אושר</small>' : ''}</div></div>`;
   }
   function listHtml() {
@@ -225,7 +225,7 @@ const CERTS = (() => {
     const nums = k === 'phone' && c.phones?.length > 1 ? `<div class="cn" role="group" aria-label="מספרים שנמצאו בתעודה">${c.phones.map(p => `<button type="button" class="btn sm" data-act="certphone" data-v="${esc(p)}" aria-pressed="${p === d.phone}">${phoneH(p)}</button>`).join('')}</div>` : '';
     return `<div class="cf-i"><label for="c-${k}">${LABEL[k]}</label>${q ? `<p class="cq" id="q-${k}">${esc(q)}</p>` : ''}${input}${nums}${k === 'phone' && need ? `<button type="button" class="lnk" id="c-none" data-act="certnone"${d.phone.trim() ? ' hidden' : ''}>אין טלפון</button>` : ''}${k === 'addr' ? '<span class="hint" id="c-spot" aria-live="polite"></span>' : ''}${hint ? `<span class="hint" id="h-${k}">${hint}</span>` : ''}</div>`;
   }
-  const KINDS = ['delivery', 'order', 'service', 'transfer'];
+  const KINDS = Object.keys(KIND);
   const askKind = () => `<div class="cs col">${KINDS.map(k => `<button type="button" class="btn" data-act="certkind" data-v="${k}">${KIND[k]}</button>`).join('')}</div>`;
   const rooms = (d, q) => `<div class="cf-i"><h3 class="ch">לאיזו תצוגה?</h3>${q ? `<p class="cq">${esc(q)}</p>` : ''}<div class="cs col" role="group" aria-label="לאיזו תצוגה?">${KEYS.map(k => `<button type="button" class="btn" data-act="certroom" data-v="${k}" aria-pressed="${d.co === k}"><b>${CO[k]}</b><small>${FORMS.ROOM[k].addr}</small></button>`).join('')}</div></div>`;
   const note = (text, more = '') => `<div class="wait cnote">${ic('info', 16)}<span>${esc(text)}</span>${more}</div>`;
@@ -236,7 +236,7 @@ const CERTS = (() => {
     if (c.page) return `<div class="form cask"><h2 class="ch">${esc(c.page.title)}</h2><p class="hint">${esc(c.page.text)}</p>
       ${c.page.other?.pages?.length ? `<button type="button" class="cth" data-act="paperbig" data-id="${esc(c.page.other.pages[0].id)}" data-title="${esc(c.page.other.label)}"><span data-thumb="${esc(c.page.other.pages[0].id)}">${ic('doc', 28)}</span><small>${esc(c.page.other.label)}</small></button>` : ''}
       <div class="cs col">${c.page.options.map((o, i) => `<button type="button" class="btn${i ? '' : ' pri'}" data-act="certpage" data-v="${esc(o.key)}">${esc(o.label)}</button>`).join('')}</div>
-      ${c.notCert ? note('הקובץ לא נראה כמו תעודת משלוח או העברת מחסן.') + '<div class="cs col"><button type="button" class="btn dng" data-act="certdel">מחק את הקובץ</button></div>'
+      ${c.notCert ? note('הקובץ לא נראה כמו תעודת משלוח או העברה בין מחסנים.') + '<div class="cs col"><button type="button" class="btn dng" data-act="certdel">מחק את הקובץ</button></div>'
         : '<div class="cmore"><div><button type="button" class="lnk red" data-act="certdel">מחק את הקובץ</button></div></div>'}</div>`;
     const open = !d.kind, tr = d.kind === 'transfer', asks = open ? {} : side(c).asks, keys = open ? [] : FIELDS.filter(k => !tr || !['name', 'addr', 'phone'].includes(k));
     const first = keys.filter(k => asks[k]), n = first.length + (tr && asks.co ? 1 : 0), more = [];
@@ -245,9 +245,9 @@ const CERTS = (() => {
     if (!c.notCert || !open) more.push(['certdel', 'מחק את הקובץ', '']);
     return `<div class="form">
       ${c.state === 'failed' ? note(c.reason || 'התעודה לא פוענחה', '<button type="button" class="lnk" data-act="certread">נסה שוב</button>') : ''}
-      ${c.notCert && open ? note('הקובץ לא נראה כמו תעודת משלוח או העברת מחסן.') : ''}
+      ${c.notCert && open ? note('הקובץ לא נראה כמו תעודת משלוח או העברה בין מחסנים.') : ''}
       ${c.printed ? note(`הודפסה ב-${printedT(c.printed)}`, '<button type="button" class="lnk" data-act="certdate">העבר ליום אחר</button>') : ''}
-      ${open ? `<div class="cf-i"><h2 class="ch">${c.notCert ? 'אם זו כן תעודה, בחר סוג' : 'איזה סוג תעודה זו?'}</h2>${c.notCert ? '' : '<p class="cq">לא ברור אם זה משלוח ללקוח או העברת מחסן.</p>'}${askKind()}</div>`
+      ${open ? `<div class="cf-i"><h2 class="ch">${c.notCert ? 'אם זו כן תעודה, בחר סוג' : 'איזה סוג תעודה זו?'}</h2>${c.notCert ? '' : '<p class="cq">לא ברור אם זה משלוח ללקוח או העברה בין מחסנים.</p>'}${askKind()}</div>`
         : `<div class="cf-i"><label for="c-kind">סוג התעודה</label><select class="inp" id="c-kind">${KINDS.map(k => `<option value="${k}"${k === d.kind ? ' selected' : ''}>${KIND[k]}</option>`).join('')}</select></div>`}
       ${tr ? rooms(d, asks.co) : ''}
       ${first.length ? `<h3 class="ch">${n === 1 ? 'דבר אחד לבדיקה מול התעודה' : n + ' דברים לבדיקה מול התעודה'}</h3>` + first.map(k => fieldHtml(c, k, asks)).join('') + '<h3 class="ch sep">שאר הפרטים</h3>' : ''}
@@ -281,7 +281,7 @@ const CERTS = (() => {
     setHtml($('c-side'), listHtml());
     $('c-list').scrollTop = down;
     $('c-h').className = 'cf-h ' + (c.cert && !c.page && !c.askKind && c.kind ? 'k-' + c.kind : '');
-    $('c-h').textContent = c.page ? c.label : c.cert ? 'תעודה ' + c.cert : c.kind === 'transfer' ? 'העברת מחסן' : c.state === 'ready' || c.state === 'check' && !c.notCert ? 'תעודה בלי מספר' : c.label;
+    $('c-h').textContent = c.page ? c.label : c.cert ? 'תעודה ' + c.cert : c.kind === 'transfer' ? KIND.transfer : c.state === 'ready' || c.state === 'check' && !c.notCert ? 'תעודה בלי מספר' : c.label;
     const pic = c.id + '|' + c.pages.map(p => p.id).join();
     view ??= paperView($('c-view'));
     if (view.at !== pic) { view.at = pic; view.show(c.id); }
@@ -374,7 +374,7 @@ const CERTS = (() => {
   /* What will be sent, or null with the cursor where something is not clear. The words are the app's. */
   function collect(c) {
     const d = draftOf(c), miss = missing(c), out = { id: c.id, kind: d.kind, co: '', name: '', addr: '', phone: '', cert: d.cert.trim(), fee: null, note: d.note.trim() };
-    if (!d.kind) return stop('kind', 'לא ברור אם זו תעודת משלוח או העברת מחסן. בחר סוג.');
+    if (!d.kind) return stop('kind', 'לא ברור אם זו תעודת משלוח או העברה בין מחסנים. בחר סוג.');
     if (d.kind === 'transfer') { if (!d.co) return stop('co', 'לא ברור לאיזו תצוגה ההעברה. בחר אחת משלוש התצוגות.'); out.co = d.co; }
     if (miss.length) return stop(miss[0], 'חסר: ' + miss.map(k => LABEL[k]).join(', '));
     const fee = d.fee.trim() ? FORMS.feeOf(d.fee) : undefined;

@@ -89,7 +89,7 @@ P.home = {
       <div class="ph"><div><div class="meta">${dlong(TODAY)}</div><h1>סקירה</h1></div>
         <div class="acts"><a class="btn" href="#tables">${ic('table', 16)}לטבלאות</a>${nx ? `<button type="button" class="btn pri" data-act="day" data-day="${nx}">${ic('route', 16)}תכנון ${dmid(nx)}</button>` : ''}</div></div>
       <section class="sec now"><header><h2>מה צריך לעשות עכשיו</h2></header><div class="kpis">${now.html}</div></section>
-      <button type="button" class="askbar" data-act="ai">${ic('spark', 17)}<span>שאלה לעוזר, למשל: מי עוד לא שילם? כמה מגיע מפנטהאוז?</span><kbd>/</kbd></button>
+      ${AI.OFF ? '' : `<button type="button" class="askbar" data-act="ai">${ic('spark', 17)}<span>שאלה לעוזר, למשל: מי עוד לא שילם? כמה מגיע מפנטהאוז?</span><kbd>/</kbd></button>`}
       <div class="cols sec">
         <section><header><h2>דורש טיפול</h2></header><div class="frame rows">${need.join('') || (st === 'ok' ? `<div class="empty">${now.quiet ? 'אין מה לטפל. הכול סגור.' : 'אין עוד מה לטפל.'}</div>` : notIn(st))}</div></section>
         <section><header><h2>היום הבא</h2></header><div class="frame">${nx ? homeNext(nx, T) : st === 'ok' ? '<div class="empty">אין יום מתוכנן.</div>' : notIn(st)}</div></section>

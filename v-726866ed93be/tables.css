@@ -10,6 +10,8 @@
 @container (max-width:1060px){
   .xfind small{position:absolute;left:6px;min-width:0;background:var(--sf);padding:0 3px;pointer-events:none}
 }
+/* the four names of «פירוט» go down to a row of their own, and a line at its beginning would separate them from nothing */
+@container (max-width:1064px){#xmarks[data-f=det]{border:0;padding-inline-start:0}.xfiles .fts{padding-inline-end:8px}}
 @container (max-width:900px){
   .xfiles .btn[data-x=keys] span,.xfiles .btn[data-x=copyall] span{display:none}
   .xfiles .fts{gap:14px}.xfind input{width:120px}

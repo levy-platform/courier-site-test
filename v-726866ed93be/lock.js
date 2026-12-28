@@ -19,7 +19,7 @@ Object.assign(IC, {
 });
 
 const LOCK = (() => {
-  const LEAST = 6, TOUCH_MS = 4000, WATCH_MS = 1000, FAILED = 'הפעולה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
+  const BURST_MS = 700, TOUCH_MS = 4000, WATCH_MS = 1000, FAILED = 'הפעולה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
   const on = () => !!S.money?.locked;
   const hide = n => on() && n ? true : n;
   const said = text => String(text ?? '').search(SUM) >= 0;
@@ -62,7 +62,7 @@ const LOCK = (() => {
     w.box.innerHTML = `<form class="lk-f" autocomplete="off" novalidate><h2><span class="lk-i">${ic('lock', 18)}</span>${title}</h2>
       <p>${held && how === 'open' ? 'הסכומים ננעלו באמצע. מה שכתבת מחכה כאן, ויחזור אחרי הפתיחה.' : text}</p>
       ${how === 'open' ? field('p', 'הסיסמה לסכומים', 'off')
-        : field('a', 'סיסמת הכניסה לאתר', 'new-password') + field('n', 'סיסמה חדשה לסכומים', 'new-password', `${LEAST} תווים לפחות, ושונה מסיסמת הכניסה.`) + field('m', 'הסיסמה החדשה לסכומים, שוב', 'new-password')}
+        : field('a', 'סיסמת הכניסה לאתר', 'new-password') + field('n', 'סיסמה חדשה לסכומים', 'new-password', 'שונה מסיסמת הכניסה.') + field('m', 'הסיסמה החדשה לסכומים, שוב', 'new-password')}
       <div class="lk-e" role="alert"${message ? '' : ' hidden'}>${esc(message)}</div>
       ${how === 'open' && S.env === 'demo' ? '<p class="hint">בהדגמה הסיסמה היא 123456.</p>' : ''}
       ${how === 'open' ? '<button type="button" class="lnk lk-l" data-lk="forgot">שכחתי את הסיסמה לסכומים</button>' : ''}
@@ -94,7 +94,7 @@ const LOCK = (() => {
     opener ??= openedFrom();
     waiting = null;   /* what was typed is not in the reach of the page while it is locked */
     box.className = 'dlg lk'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    const w = win = { box, how, then, under, click, cell, busy: false };
+    const w = win = { box, how, then, under, click, cell, busy: false, burst: performance.now() - typedAt < BURST_MS };
     m.replaceChildren(box); m.hidden = false;
     /* Esc and a click beside the window close it, but never throw away what waits beneath */
     m.onclick = w.onclick = e => {
@@ -125,12 +125,10 @@ const LOCK = (() => {
     if (w.busy) return;
     const by = person, val = k => w.box.querySelector('#lk-' + k).value, set = w.how !== 'open';
     if (!set && !val('p').trim()) return tell(w, 'חסרה הסיסמה לסכומים.', 'p');
-    /* A number that was typed in a table, and whose first digit opened this window, is not a wrong password. Five of those would block the right one. */
-    if (!set && val('p').trim().length < LEAST) return tell(w, `הסיסמה לסכומים היא באורך ${LEAST} תווים לפחות.`, 'p');
     if (set) {
       const [now, next, again] = ['a', 'n', 'm'].map(val);
       if (!now.trim()) return tell(w, 'חסרה סיסמת הכניסה לאתר.', 'a');
-      if (next.trim().length < LEAST) return tell(w, `הסיסמה לסכומים צריכה להיות באורך ${LEAST} תווים לפחות.`, 'n');
+      if (!next.trim()) return tell(w, 'חסרה סיסמה חדשה לסכומים.', 'n');
       if (next.trim() === now.trim()) return tell(w, 'הסיסמה לסכומים צריכה להיות שונה מסיסמת הכניסה.', 'n');
       if (next.trim() !== again.trim()) return tell(w, 'שתי הסיסמאות החדשות לא זהות.', 'm');
     }
@@ -239,6 +237,21 @@ const LOCK = (() => {
   }
   const prefText = () => first() ? 'עוד לא נבחרה סיסמה, והסכומים מוסתרים' : `פותחת את הסכומים באתר. הם ננעלים לבד אחרי ${minutes()} בלי שימוש.`;
   const prefButton = () => `<button type="button" class="btn sm" data-act="moneyset">${first() ? 'בחירת סיסמה' : 'החלפת סיסמה'}</button>`;
+
+  /* A number that is being typed in a table when this window opens is not a wrong password, and five of those would block
+     the right one. Its keys go nowhere, until the hands rest for a moment. */
+  let typedAt = -Infinity;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !(e.key.length === 1 || ['Enter', 'Tab', 'Backspace'].includes(e.key))) return;
+    const t = performance.now(), rest = t - typedAt >= BURST_MS;
+    if (win?.box.contains(e.target)) {
+      if (!win.burst) return;
+      if (rest || e.target.value) { win.burst = false; return; }   /* a value there was pasted, and is no number of a table */
+      e.preventDefault(); e.stopImmediatePropagation();
+    } else if (e.target.closest?.('button,a')) return;
+    typedAt = t;
+  }, { capture: true });
+  addEventListener('pointerdown', () => { typedAt = -Infinity; if (win) win.burst = false; }, { capture: true, passive: true });
 
   ACT.money = () => on() ? ask() : close();
   ACT.moneyset = () => show(first() ? 'first' : 'change');
