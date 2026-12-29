@@ -1,0 +1,26 @@
+/* The times by hand and «איך חושבו הזמנים» (times.js). Everything else is in styles.css. */
+.tm-auto{display:block;margin-top:4px;font-size:13px}
+.kv #s-drive{width:86px}
+.form .tm-lost{color:var(--dngT)}
+.dlg.tm{width:560px}
+.dlg.tm h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
+.tm-b{margin:0 -20px}
+.tm-c{padding:0 20px 8px;font-size:13.5px}
+.tm .srow{width:100%;text-align:start;align-items:flex-start}
+.tm .srow .sm small{white-space:normal;line-height:1.5}
+.tm .srow.fix{align-items:center}
+.tm .est,.tm .se b .est{color:var(--attT)}
+.tm-hand{background:var(--attB);color:var(--attT);flex:none}
+.tm-n{margin-top:12px}
+/* the button stays in sight under a long list, and the window opens at its top */
+.dlg.tm>.acts{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px 20px;background:var(--sf);border-top:1px solid var(--dv)}
+.tm-l{list-style:none;margin:0;padding:0 20px}
+.tm-l li{position:relative;display:flex;align-items:flex-start;gap:10px;padding:0 20px 12px 0;line-height:1.45}
+.tm-l li>span:first-child{flex:1}
+.tm-l li::before{content:"";position:absolute;right:0;top:6px;width:9px;height:9px;border-radius:50%;background:var(--pri)}
+.tm-l li.hand::before{background:var(--att)}
+.tm-l li:not(:last-child)::after{content:"";position:absolute;right:4px;top:18px;bottom:-4px;width:1px;background:var(--bd)}
+.tm-l li.main{font-weight:600}
+.tm-l li.tm-window{color:var(--pri-p)}
+/* above the field: the list of addresses opens under it, and would hide why nothing was saved */
+#f-from{order:1}

@@ -1,0 +1,152 @@
+/* The planning of a day on a phone (day.js, dayforms.js, suggest.js). As in the mover's app: the map is a strip above the list
+   and opens over the whole screen, the stop that is chosen takes the whole screen, and what is done stands at the bottom.
+   The strip, the head and the list move together, and only the tabs and the buttons stay. */
+
+/* ---------- the frame ---------- */
+.dayp{flex-direction:column;overflow:auto;overscroll-behavior:contain;scroll-padding:64px 0 88px}
+.dpanel{flex:1 0 auto;width:100%;border:0}
+/* the stops come first, and uploading is after them */
+.dp-b{display:flex;flex-direction:column;overflow:visible;padding:4px 0 12px}
+.dp-b>.upz:not(.big){order:9}
+.dayp .dp-b>.wait{padding-block:0}
+.dayp .note .lnk{min-height:44px}
+.dp-h{display:contents}   /* so that its tabs may stay at the top of the whole list, and not only of the head */
+.dp-h>*{margin:0;padding-inline:16px}
+.dp-h .meta{gap:0;min-height:44px;padding-inline:4px 16px;font-size:15px}
+.dp-h .ttl{padding-top:2px}
+.dp-h h1{font-size:20px;line-height:1.3}
+.dp-h .sub{font-size:14px;margin-top:2px}
+.dp-h .sub .lnk{font-size:14px;padding:12px 0;margin:-12px 0}
+.dp-h .chips{padding-block:10px 12px;gap:8px;align-items:center}
+.dp-h .chips .lnk{min-height:44px;margin:-8px 0;font-size:14px}
+.dp-h:not(:has(.tabs))>:last-child{border-bottom:1px solid var(--dv)}
+.dp-t{position:sticky;top:0;z-index:4;background:var(--sf)}
+.dp-h .dp-t{margin:0;padding:0 16px}
+.dp-t .tabs button{height:48px;font-size:15px}
+#d-upd{font-size:13px}
+#d-upd .lnk{font-size:13px;min-height:44px}
+
+/* ---------- the map ---------- */
+.dmap{order:-1;flex:none;height:120px;border-bottom:1px solid var(--dv)}
+.dayp:not(.big) .dmap :is(.mctl,.mnote){display:none}
+.dayp:has([data-act=stopback]) .dmap,.dayp:not(.big):has(.dp-b>:is(.empty,.upz.big)) .dmap{display:none}
+/* the whole strip opens the map. Its name stands in the corner as a button */
+#bigmap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 12px}
+#bigmap span{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:var(--sf);color:var(--ink);box-shadow:0 1px 4px #10182833;font-size:15px;font-weight:600}
+#bigmap .ic{color:var(--pri)}
+.mctl{left:12px;bottom:12px;border-radius:12px}
+.mctl button{width:48px;height:48px}
+.mnote{right:12px;bottom:12px;max-width:calc(100% - 90px)}
+/* open: the map, and under it only the order that waits and the buttons */
+@media (min-height:501px){
+  .big:not(:has([data-act=stopback])){overflow:hidden}
+  .big:not(:has([data-act=stopback])) .dmap{flex:1;height:auto}
+  .big:not(:has([data-act=stopback])) .dpanel{flex:none}
+  .big:not(:has([data-act=stopback])) :is(.dp-h,.dp-b:not(:has(.prop)),.dp-b>:not(.prop)){display:none}
+  .big:not(:has([data-act=stopback])) .dp-b{padding:0}
+  .big:not(:has([data-act=stopback])) .prop{margin:12px 16px 4px}
+}
+.big #bigmap{inset:12px auto auto 12px;padding:0}
+.big #bigmap span{height:44px;border-radius:22px}
+
+/* ---------- the list ---------- */
+.srow{padding:10px 16px;min-height:64px;gap:12px;touch-action:manipulation}
+.srow .sm b,.se b{font-size:16px}
+.srow .sm small,.se small{font-size:13px}
+/* a long name or address takes a second line, and is cut only after it */
+.srow .sm :is(b,small){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.35}
+.sn{width:30px;height:30px;border-radius:8px;font-size:14px}
+.srow:has(.grip){padding-inline-end:0}
+.grip{width:44px;height:44px;padding:13px;margin-inline-start:-8px;color:var(--ic);touch-action:none}
+.srow.slide{z-index:3;background:var(--sf);box-shadow:0 4px 16px #10182833}
+.srow.drop::before{inset-inline:16px;height:3px}
+.srow:active:not(.fix,.slide){background:var(--sf2)}
+.wait,.rt,.prop{margin:8px 16px;font-size:14px}
+.wait{padding-block:0;min-height:48px}
+.wait .lnk{min-height:48px;padding-inline-start:16px}
+.rt.sm{margin:0 0 12px}
+.prop p{font-size:14px;margin-bottom:0}
+.prop b{font-size:15px}
+.dp-b .empty{font-size:15px}
+
+/* ---------- the buttons at the bottom ---------- */
+.dp-f{position:sticky;bottom:0;z-index:5;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--sf)}
+.dp-f .btn,.dp-f:has(.btn:nth-child(3)) .btn{flex:1 1 auto;padding:0 6px;gap:6px;white-space:nowrap}
+.dp-ok{display:flex;flex:1 0 100%;gap:8px}
+.dp-f .dp-ok .btn{flex:1 1 0}
+/* while an order waits, approving it is the main thing */
+.dp-ok~.btn.pri{background:var(--sf);border-color:var(--bd);color:var(--ink)}
+.dp-f:has([data-act=delstop]) .btn{font-size:14px}
+@media (max-width:419px){.dp-f>.btn:not(.pri):not(:only-child) .ic,.dp-ok~.btn .ic{display:none}}
+.kb .dp-f{display:none}
+#app:has(.dp-f) #toast{bottom:136px}
+#app:has(.dp-f>:is(.dp-ok,[data-act=deliver],[data-act=closeday],[data-act=copyday].pri)) #toast{bottom:192px}   /* two rows of buttons */
+
+/* ---------- one stop ---------- */
+.dp-h:has([data-act=stopback]) .meta{position:sticky;top:0;z-index:4;padding-inline:16px;background:var(--sf)}
+[data-act=stopback]{min-height:48px;font-size:15px}
+.dsec{padding:14px 16px 6px}
+.dp-b>.dsec:first-child{padding-top:2px}
+.dsec h3{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.dsec h3 .lnk{float:none;font-size:15px;min-height:44px;margin:-10px 0}
+.kv{grid-template-columns:minmax(112px,auto) 1fr;gap:10px 16px;align-items:center;font-size:15px}
+.kv .inp,.kv select.inp{width:84px;height:44px}
+.dsec p,.msg{font-size:15px}
+.dsec .hint,.form .hint,.hint{font-size:13px}
+
+/* ---------- the forms: leaving and times, and the windows ---------- */
+.dpanel .form{padding:12px 16px;gap:18px}
+.form label,.fl{font-size:14px}
+.df-ask,.df-found,.df-h,.df-sub{font-size:14px}
+.df-h{align-items:center;min-height:44px;margin-bottom:0}
+.df-h .lnk{min-height:44px}
+.df-list{max-height:204px;overscroll-behavior:contain}
+.form .df-row{min-height:52px;padding:6px 12px}
+.df-row input{width:22px;height:22px}
+.df-row b{font-size:15px}
+.df-row small{font-size:13px}
+.df-cal{padding:4px}
+.df-nav b{font-size:16px}
+.df-gr{gap:0;font-size:15px}
+.df-gr button{height:44px}
+.dlg.df-wide{width:100%}
+.df-map{height:max(180px,min(52vh,var(--vh) - 330px))}
+#sg div{align-items:center;min-height:48px;padding:6px 12px;font-size:16px}
+#sg small{font-size:14px}
+
+/* ---------- what a day takes from upload.js, times.js and areas.js ---------- */
+.dp-b>.upz:not(.big){margin:8px 16px;padding:6px 14px 6px 6px;border-style:solid;border-color:var(--dv);font-size:14px}
+.dp-b>.upz:not(.big) .btn{height:44px;padding:0 14px;font-size:14px;border-radius:8px}
+.upz.big{margin:16px;border-style:solid;border-color:var(--dv)}
+.upz.big b{font-size:17px}
+.upz.big small{font-size:14px}
+.dpanel .lnk:is([data-act=daybreak],[data-act=how],[data-act=placestop],[data-act=findstop],[data-act=driveauto],[data-act=areasback],[data-act=areasout]){min-height:44px;font-size:15px}
+.dsec h3 .lnk[data-act=how]{font-size:14px}
+.prop .late{font-size:14px}
+.prop:has(.lnk[data-act=areasback]){padding-bottom:0}
+/* its button is as high as the one that opens the map */
+.a-top{top:10px;right:12px}
+.a-top .btn{position:relative;height:36px;padding:0 14px;border:0;border-radius:18px;font-weight:600;box-shadow:0 1px 4px #10182833}
+.a-top .btn::after{content:"";position:absolute;inset:-5px}
+.a-say{line-height:36px;font-size:14px}
+/* the areas are drawn on the map, so it is higher there, and only the list under it moves */
+.dayp:has([data-act=areasok]) #bigmap{display:none}
+.a-list .df-row{min-height:52px;gap:12px}
+.a-more{font-size:14px;flex-wrap:wrap}
+@media (min-height:501px){
+  .dayp:has([data-act=areasok]){overflow:hidden}
+  .dayp:has([data-act=areasok]) .dmap{height:46%}
+  .dayp:has([data-act=areasok]) .dpanel{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:0 0 88px}
+}
+
+/* ---------- the phone on its side: the map stands beside the list, as on a computer, and is held as it is ---------- */
+@media (max-height:500px) and (min-width:560px){
+  .dayp,.dayp.big{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden}
+  .dpanel{overflow:auto;overscroll-behavior:contain;scroll-padding:64px 0 76px;border-inline-end:1px solid var(--dv)}
+  .dayp .dmap,.dayp:has([data-act=stopback]) .dmap,.dayp:not(.big):has(.dp-b>:is(.empty,.upz.big)) .dmap{display:block;order:0;height:auto;border:0}
+  .dayp:not(.big) .dmap .mctl{display:flex}
+  #bigmap{display:none}
+  .dp-f{padding-block:6px}
+  .dp-f .btn{height:44px}
+  .dp-ok~.btn{display:none}   /* one line, so that the new order can be read before it is approved */
+}

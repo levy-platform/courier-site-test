@@ -1,0 +1,51 @@
+/* Printing a screen (Ctrl+P): only what it says, on white, over as many pages as it needs. What is folded or covered stays so. */
+@page{size:A4 landscape;margin:10mm}
+html,body{height:auto}
+body{overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#side,#top,#ai,#pop,#sg,#tip,#modal,#toast,#told,#up,#drop,.upz{display:none!important}
+#app,#main,#view,.dpanel,.dp-b{position:static;display:block;width:auto!important;height:auto!important;overflow:visible;transform:none!important}
+#view .page{max-width:none;padding:0}
+/* what is pressed or typed in: on paper it says nothing */
+#view :is(.acts,.dp-f,.btn,.ib,.lnk,.srch,.askbar,.grip,.np,.tabs [aria-selected=false]){display:none!important}
+#view .lnk.ink{display:inline!important}   /* a name that is pressed is still a name */
+#view :is(.seg,.page>.note:last-child,.filters select:has(option[value=""]:checked)){display:none}
+#view .filters select{border:0;padding:0;background:none;font-weight:600}   /* what was chosen says which list it is */
+#view .frame,#view .cal{overflow:visible}
+#view :is(tr,.srow,.cd,.kpis,.chart,h2,.cols>section){break-inside:avoid}
+#view h2{break-after:avoid}
+#view thead{display:table-header-group}
+#view tfoot{display:table-row-group}   /* the sum once, at the end, and not on every page */
+
+/* a day: its list, without the map */
+.dayp{display:block;height:auto}
+.dayp .dmap{display:none}
+.dpanel{border:0}
+
+/* the approval of certificates: the paper that is open, whole */
+#view .certp{display:block!important;height:auto}
+.certp>:is(.cl,.cf),.certp .pv-b{display:none}
+.certp>.pv,.certp .pv-s{display:block;height:auto;overflow:visible;background:none!important}
+.certp .pv-s img{display:block;position:static;margin:auto;width:auto;height:auto;max-width:100%;max-height:185mm;transform:none!important;box-shadow:none}
+
+/* a table: the file and the month above it, and all of the sheet, as wide as the page */
+.xlp{display:flex;flex-direction:column;height:auto;border:0}
+.xrib,.xfx,.xctx,.xstat,.xfind,#xsel,#xhd,#xants,#xfillb,#xed,#xload{display:none!important}
+.xfiles,.xtabs{display:block;border:0;background:none;height:auto;padding:0;overflow:visible}
+.xfiles [role=tab]:not([aria-selected=true]),.xtabs button:not([aria-selected=true]){display:none}
+.xfiles .ft[aria-selected=true],.xtabs button[aria-selected=true]{display:block;height:auto;border:0;padding:0;background:none!important;color:#000!important;font:700 15px var(--xl);box-shadow:none}
+.xfiles svg{display:none}
+.xfiles{order:0;margin-bottom:6px}.xtabs{order:1;margin-bottom:8px}
+.xs{order:2;overflow:visible}
+.xw{zoom:var(--fit,1);min-width:0}
+/* only the columns and the rows of the file, without the empty grid around it */
+.xg{width:var(--own)!important}
+.xg :is(th,td):not(.tb,.xc),.xg col.sp{display:none}
+/* the headings of the columns on every page */
+.xg thead tr.again{display:table-row}
+.xg:has(tr.again) tbody tr.frz{display:none}
+.xg th,.xg tr.frz :is(td,th){position:static!important}
+.xg td:is(.in,.act),.xg th.hs{box-shadow:none!important}
+.xg th.hs{background:#F5F5F5;color:#444;font-weight:400}
+.xg tbody tr:not(:has(td:not(:empty))):not(:has(~ tr td:not(:empty))){display:none}
+.xg td.hit{outline:0}
+.xg td:is(.man,.lost)::after,.xg td.lost::before{display:none}

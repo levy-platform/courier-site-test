@@ -1,0 +1,10 @@
+/* The window of «אפס מסלול» and «אפס יום» (reset.js). Red is only on the button that deletes, and it stands apart from «ביטול». */
+.rs:focus{outline:none}
+.rs ul{margin:0 0 12px;padding:0;list-style:none;border:1px solid var(--dv);border-radius:8px}
+.rs li{padding:8px 12px}
+.rs li+li{border-top:1px solid var(--dv)}
+.rs>p{margin:4px 0 10px}
+.rs>p.rs-w,.rs>p.rs-c{color:var(--ink);font-weight:600}
+.rs .acts{flex-wrap:wrap}
+.rs .acts [data-rs=x]{margin-inline-start:auto}
+.meta .rs-m{margin-inline-start:4px}

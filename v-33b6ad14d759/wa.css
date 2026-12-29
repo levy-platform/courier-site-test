@@ -1,0 +1,28 @@
+/* The WhatsApp drafts (wa.js). Everything else is in styles.css. */
+.wa-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.wa-b:empty{display:none}
+.wa .hint{margin-bottom:6px}
+.wa .hint.np{margin:8px 0 0}
+.wa .msg{margin-top:10px}
+.dlg.wa-dlg{width:520px}
+.wa-dlg [hidden]{display:none!important}
+.wa-dlg .form{gap:12px;margin-top:4px!important}
+.wa-w{font-size:13.5px;color:var(--mu)}
+.wa-w b{font-weight:500;color:var(--ink2)}
+.wa-w .lnk{margin-inline-start:12px;font-size:13px}
+.wa-h{display:flex;gap:32px}
+.wa-h span{display:grid;gap:1px}
+.wa-h small{font-size:12.5px;color:var(--mu)}
+.wa-h b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.wa-h b.was{color:var(--attT)}
+.wa-n.wait{margin:0;align-items:flex-start;border-color:var(--pri-tb);color:var(--ink)}
+.wa-n .ic{flex:none;margin-top:2px}
+.wa-q{padding:12px;border:1px solid var(--dv);border-radius:10px;background:var(--sf2);font-size:13.5px}
+.wa-m{display:grid;gap:5px}
+.wa-t{font-size:14.5px;line-height:1.55}
+.form .wa-e{color:var(--dngT)}
+.wa-l{display:flex;gap:18px;font-size:13px}
+.wa-r .msgw{margin:0;font-size:13px}
+.wa-dlg .acts{align-items:center}
+.wa-dlg .acts .lnk{padding:0 8px}
+a.btn{text-decoration:none}

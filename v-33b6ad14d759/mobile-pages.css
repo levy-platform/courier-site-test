@@ -1,0 +1,202 @@
+/* The screens that are read from top to bottom, on a phone: the overview, the calendar, the days that passed, the
+   collection, the figures and the settings. All of them are one column of rows as wide as the screen: a name with grey
+   facts under it, and the sum at the end. Where a row is not a table of the computer in other places, but other words,
+   the screen writes it (dayCard, stopCard, calList). */
+
+/* ---------- all of them ---------- */
+.ph{align-items:center;gap:8px;margin-bottom:12px}
+.ph .meta{font-size:14px}
+.page:not(:has(.cal)) .ph h1{display:none}   /* the bar above says it */
+.ph:has(.acts .ib) .meta{font-size:16px;font-weight:600;color:var(--ink)}
+.ph:has(.acts .ib)>div:first-child{flex:1}
+.ph .acts{gap:0;flex:none;margin-inline-end:-10px}
+.sec{margin-top:24px}
+.sec>header{margin-bottom:8px}
+.cols header{margin-bottom:8px}
+.sec h2{font-size:16px}
+.sec header .lnk{font-size:14px;min-height:44px;margin-block:-12px;padding-inline-start:12px}
+.cols{grid-template-columns:minmax(0,1fr)!important;gap:24px}
+.page .frame,.page .kpis,.cal{margin-inline:-16px;border-width:1px 0;border-radius:0}
+.page .tabs{gap:0;margin-inline:-16px}
+.page .tabs button{flex:1;justify-content:center;height:48px;font-size:15px}
+.page .tabs .cnt{margin:0;font-size:12px}
+.page .tabs+:not(.filters){margin-top:0!important}
+.page .tabs+.frame,.page .tabs+div>.frame:first-child{border-top:0}
+.page .empty .lnk,.page .note .lnk{min-height:44px}
+.note{font-size:13px}
+.meta{font-size:13px}
+
+/* a table without its headings: each row says by itself what it holds */
+.page .t{display:block}
+.page .t :is(tbody,tfoot){display:block}
+.page .t thead{display:none}
+.page .t tr{display:block;border-top:1px solid var(--dv)}
+.page .t tbody:first-of-type tr:first-child{border-top:0}
+.page .t td{display:block;padding:0;border:0}
+.page .t td[colspan].empty,.page .t td .empty{padding:28px 16px}
+.page .t td b{font-weight:500;font-size:15px}
+.page .t td small{font-size:13px}
+.page .t .num b{font-weight:600}
+.page .t tr.go:hover td{background:none}
+.page .t tr.go:active,.page .rows>button:active{background:var(--sf2)}
+.page .st{font-size:13px}
+.page .t tr.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:64px;align-content:center;padding:10px 16px}
+.page .t .dr td:nth-child(3){font-size:13px}
+.page .t .dr td:nth-child(4){text-align:end}
+.page .t tfoot tr{background:var(--sf2)}
+
+.page .rows>*{min-height:60px;padding:10px 16px}
+.page .rows b{font-size:15px}
+.page .rows small{font-size:13px}
+.page .rows>*>div{flex:1}
+.page .fhead{min-height:48px;padding:8px 16px;font-size:15px}
+.page .ffoot{padding:0 16px}
+.page .ffoot .lnk{min-height:48px;font-size:15px}
+.page .ffoot.meta{padding-block:12px}
+
+/* ---------- סקירה ---------- */
+.ph:has(+.now){display:block}
+.ph:has(+.now) .acts{margin:10px 0 0}
+.ph:has(+.now) .acts .pri{flex:1}
+.ph:has(+.now) .acts a{display:none}   /* it is in the bar at the bottom */
+.sec.now{margin-top:20px}
+.now .kpis{display:block}
+.now .kpi{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;min-height:64px;padding:10px 16px;padding-inline-end:40px;border:0;border-top:1px solid var(--dv)}
+.now .kpi:first-child{border-top:0}
+.now .kpi small{font-size:15px;font-weight:500;color:var(--ink);line-height:1.35}
+.now .kpi b{grid-column:2;grid-row:1/3;max-width:130px;margin:0;font-size:17px;text-align:end;line-height:1.25}
+.now .kpi span{font-size:13px;line-height:1.4}
+.now .kpi::after{content:"";position:absolute;inset-inline-end:20px;top:calc(50% - 4px);width:7px;height:7px;border:solid var(--ic);border-width:0 0 1.7px 1.7px;transform:rotate(45deg)}   /* to the left, as in the rows below */
+.askbar{height:auto;min-height:48px;padding:6px 14px;line-height:1.35}
+.askbar kbd{display:none}
+
+/* ---------- יומן ---------- */
+/* the month and its arrows are one line, and uploading is a line of its own under it */
+.page:has(.cal) .ph{flex-wrap:wrap;gap:8px 0}
+.page:has(.cal) .ph>div:first-child{flex:1}
+.page:has(.cal) .ph .acts{display:contents}
+.page:has(.cal) .ph [data-act=upload]{order:1;flex:1 0 100%}
+.page:has(.cal) .ph>div:first-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:6px}
+.page:has(.cal) .ph .meta{font-size:20px;font-weight:400;color:var(--mu)}
+.page:has(.cal) .ph h1{font-size:20px}
+.cal .wk span{padding:6px 0;font-size:12px;text-align:center}
+.cd{align-items:center;gap:0;min-height:58px;padding:3px 0 0;border-color:transparent;border-top-color:var(--dv)}
+.cd .n{width:28px;height:28px;margin:0;font-size:15px}
+.cd .c{min-height:15px;font-size:12px;line-height:15px;color:var(--mu)}
+.cd .c.pl{color:var(--pri-p);font-weight:600}
+.cd .dots{display:flex;gap:3px;height:8px;align-items:center}
+.cd .dots i{width:6px;height:6px;border-radius:50%;background:var(--pri)}
+.cd .dots i.un{background:var(--x-unpaid)}.cd .dots i.op{background:var(--att)}
+[data-look=dark] .cd .dots i.un{background:color-mix(in srgb,var(--x-unpaid) 60%,#fff)}   /* as the words in this color */
+.page .cdl{margin-top:20px}
+.cdl .end{flex:none;display:grid;justify-items:end}
+.cdl [aria-current] .end,.cdl [aria-current]>div>b{color:var(--pri-p)}
+
+/* ---------- ימים שעברו ---------- */
+.page .filters{flex-wrap:wrap;margin:12px 0}
+.page .filters .srch{flex:1 0 100%}
+.page .filters .srch .ic{top:16px}
+.page .filters select{flex:1 1 0;min-width:0}
+.page .filters .grow{display:none}
+.page .filters #h-n{flex:1 0 100%}
+.page .t tr.sd{display:flex;gap:12px;padding:10px 16px}
+.page .t .sd td:first-child{flex:1}
+.page .t .sd td:first-child small{white-space:normal}
+.page .t .sd td:last-child{flex:none;display:grid;justify-items:end;align-content:start}
+.page .t .sd td:last-child small{margin-bottom:2px}
+/* at the start of its line: a thumb that opens the day lands in the middle of the row */
+.certv{display:inline-grid;vertical-align:middle;margin:-13px;margin-inline-end:-8px}
+
+/* ---------- גבייה ---------- */
+/* a customer: who and how much, since when and the phone, and the two buttons as wide as the row */
+.t tr:has([data-act=debtday]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px}
+tr:has([data-act=debtday]) td:nth-child(1){order:3;font-size:13px;color:var(--mu)}
+.page .t tr:has([data-act=debtday]) td:nth-child(1) small{display:inline;margin-inline-start:6px}
+tr:has([data-act=debtday]) td:nth-child(2){order:1;position:relative}
+tr:has([data-act=debtday]) td:nth-child(3){order:4;font-size:13px;color:var(--mu);text-align:end}
+tr:has([data-act=debtday]) td:nth-child(4){order:2;font-size:15px}
+tr:has([data-act=debtday]) td:nth-child(5){order:5;grid-column:1/-1;margin-top:8px}
+/* «תיקון» stands right over the phone number: a line apart, so that a thumb never calls the customer instead */
+tr:has([data-act=debtday]) [data-act=fixgot]{position:relative;z-index:2;min-height:44px;margin:-13px 0;padding-inline:8px;margin-inline:-8px}
+tr:has([data-act=debtday]):has([data-act=fixgot]) td:is(:nth-child(1),:nth-child(3)){margin-top:24px}
+[data-act=debtday]{font-size:15px;text-align:start}
+[data-act=debtday]::after{content:"";position:absolute;inset:-12px -16px -4px 0}
+.page td.end>span{display:flex!important;gap:8px!important}
+:is(td.end,.rows)>*>:is(.btn,.lnk),.page .rows>*>:is(.btn,.lnk){flex:1 1 0;justify-content:center;height:44px;padding:0 6px;border:1px solid var(--bd);border-radius:8px;font-size:14px!important;font-weight:500;white-space:nowrap}
+/* what was received only in part: as clear as the button beside it, so that a finger that misses does not mark the whole month */
+.page .rows .colk{flex:1 1 0;min-width:0;gap:8px}
+.page .rows .colk:empty{display:none}
+.page .rows .colk:has(.lnk+.lnk){flex:1 0 100%}   /* two of them, and «התקבל» goes under them */
+.page .rows .colk>.lnk{flex:1;justify-content:center;height:44px;padding:0 6px;border:1px solid var(--bd);border-radius:8px;font-size:14px!important;font-weight:500;white-space:nowrap}
+.page :is([data-act=paid],[data-act=cogot]){background:var(--pri-t);border-color:var(--pri-tb);color:var(--pri-p)}
+/* the total of what is open */
+.page .t tfoot tr:not(.dr){display:flex;justify-content:space-between;padding:14px 16px;font-weight:600}
+.page .t tfoot td:empty{display:none}
+/* a company: the same, and its first line leaves no room for a button */
+.page .rows>div:has(>.amt){flex-wrap:wrap;gap:8px 12px}
+.page .rows>div:has(>.amt)>div{flex:1 1 calc(100% - 122px)}
+.page .rows>div>.amt{min-width:110px;text-align:end;font-size:15px}
+
+/* ---------- נתונים ---------- */
+.page>.kpis{grid-template-columns:1fr 1fr}
+.page>.kpis .kpi{padding:12px 16px}
+.page>.kpis .kpi:nth-child(odd){border-inline-start:0}
+.page>.kpis .kpi:nth-child(n+3){border-top:1px solid var(--dv)}
+.page>.kpis b{font-size:22px}
+.page .fhead:has(.seg){flex-wrap:wrap;gap:4px 8px;padding-bottom:12px}
+.page .fhead:has(.seg) .grow{flex:1 0 100%}
+.page .seg button{height:44px;font-size:14px}
+.page .fhead .seg{flex:1}
+.page .fhead .seg button{flex:1;padding:0 4px}
+.chart{padding:20px 16px 12px}
+.chart .plot{height:200px;padding-left:44px}
+.chart .gl{left:44px}
+.chart .gl span{left:-44px;width:38px;font-size:12px}
+.chart .bars{left:44px;gap:0;padding:0;touch-action:pan-y}   /* up and down moves the page, and along the bars the finger goes from day to day */
+.chart .bw{padding:0 1px;outline:0}
+.chart .bw:hover{background:none}
+.chart .bw:focus{background:var(--pri-t)}
+.chart .bw:focus .bar{background:var(--pri-p)}
+/* thirty numbers do not fit under the bars, so every fifth day has one */
+.chart .xl{gap:0;padding:6px 0 0 44px}
+.chart .xl span{display:flex;justify-content:center;font-size:0}
+.chart .xl span:is(:first-child,:nth-child(5n)){font-size:12px}
+.blist{padding:6px 16px 10px}
+.bl{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;font-size:15px}
+.bl .tr{grid-row:2;grid-column:1/-1}
+.bl small{font-size:13px}
+/* a debt: the customer and the sum, and under them the date and for how long */
+.page .t tr.go:not(.dr,.sd){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;align-content:center;min-height:60px;padding:10px 16px}
+.t tr.go:not(.dr,.sd) td:nth-child(1){order:1;grid-column:1/3}
+.t tr.go:not(.dr,.sd) td:nth-child(4){order:2;grid-column:3;font-size:15px}
+.t tr.go:not(.dr,.sd) td:is(:nth-child(2),:nth-child(3)){order:3;font-size:13px;color:var(--mu)}
+.blist+.t{border-top:1px solid var(--dv)}
+
+/* ---------- הגדרות ---------- */
+.prefs{display:block}
+.pnav{display:flex;gap:0;margin-inline:-16px;padding:0;border:0;border-bottom:1px solid var(--dv);border-radius:0;background:none}
+.pnav button{flex:1 1 auto;justify-content:center;height:48px;padding:0 4px;border-radius:0;font-size:15px;color:var(--mu)}
+.pnav button[aria-pressed=true]{background:none;box-shadow:inset 0 -2px 0 var(--pri)}
+.prefs .frame{border-top:0}
+.prow{gap:8px 12px;min-height:64px;padding:12px 16px}
+.prow b{font-size:15px}
+.prow .val{max-width:60%;white-space:normal;font-size:15px}
+/* what does not fit beside its name goes under it */
+.prow:has(.seg){flex-wrap:wrap}
+.prow:has(.seg)>div:first-child{flex:1 0 100%}
+.prow:has(.seg) .val,.prow .seg{flex:1;max-width:none;margin:0}
+.prow .seg{width:100%}
+.prow .val:has(.seg){flex:1 0 100%}
+.prow .seg button{flex:1;padding:0 4px;font-size:14px}
+/* the switch keeps its shape, and is pressed also around it */
+.prow .sw{width:44px;height:26px;border-radius:13px}
+.prow .sw::after{width:22px;height:22px}
+.prow .sw::before{content:"";position:absolute;inset:-12px -8px}
+
+@media (max-height:500px) and (min-width:560px){
+  .page>.kpis{grid-template-columns:repeat(4,1fr)}
+  .page>.kpis .kpi:nth-child(n+2){border-top:0;border-inline-start:1px solid var(--dv)}
+  .chart .plot{height:170px}
+  .cd{min-height:52px}
+}
+.nb{white-space:nowrap}

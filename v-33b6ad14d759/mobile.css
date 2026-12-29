@@ -1,0 +1,128 @@
+/* The site on a phone. The link in index.html gives this file only to a phone's window, so nothing here is seen on a
+   computer. The frame comes first: a bar with the name of the screen, the screen, and the screens' bar at the bottom
+   (mobile.js). Then what every screen uses, and then the screens, one part for each.
+   Measures: 16px at the sides, 44px and up for whatever is pressed, 12px and up for whatever is read, and 16px in
+   fields, because an iPhone enlarges the page around a field with smaller letters. */
+
+/* ---------- frame ---------- */
+html{-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+body{font-size:15px;touch-action:manipulation;-webkit-tap-highlight-color:#2563eb1f}
+#app{--tb:56px;--bb:56px;position:fixed;inset-inline:0;flex-direction:column} /* the height of the bar above and of the one below */
+#main{min-height:0}
+#side{order:2;width:auto;flex-direction:row;padding:0;border:0;border-top:1px solid var(--dv);background:var(--sf);z-index:20}
+.kb #side{display:none}   /* the keyboard is up, and what is typed needs the room */
+.nav{flex-direction:row;gap:0}
+.nav :is(a,button){position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--bb);padding:0;border-radius:0;font-size:12px;font-weight:500;line-height:1.2;color:var(--mu)}
+.nav a:hover{background:none}
+.nav :is(a,button)[aria-current=page]{color:var(--pri-p);background:none}
+.nav [aria-current=page] .ic{color:var(--pri)}
+.nav .cnt{position:absolute;top:4px;inset-inline-start:calc(50% + 5px);margin:0;min-width:18px;height:18px;padding:0 4px;border:0;border-radius:9px;background:var(--dng);color:#fff;font-size:12px;line-height:18px}
+#view{overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+#top{position:relative;height:var(--tb);gap:4px;padding:0 16px;padding-inline-end:8px}
+.crumb{flex:0 0 auto;max-width:calc(100% - 100px);font-size:15px;white-space:nowrap;overflow:hidden}
+.crumb b{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#top:has(#lockb:not([hidden])) .crumb{max-width:calc(100% - 148px)}
+.crumb:has(a){gap:3px}.crumb:has(a) b{font-size:16px}
+.crumb a{padding:12px 0}
+/* the way back is an arrow as large as a thumb, and leaves the room to the name of the screen. Its words are in aria-label */
+.crumb a:nth-last-of-type(1){flex:none;display:grid;place-content:center;width:44px;height:44px;margin-inline-start:-14px;padding:0;font-size:0}
+.crumb a:nth-last-of-type(1)::before{content:"";width:10px;height:10px;margin-inline-end:-4px;border:solid var(--ic);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.crumb a:nth-last-of-type(1)+.ic{display:none}
+.crumb a:not(:nth-last-of-type(1)),.crumb a:not(:nth-last-of-type(1))+.ic{display:none}
+.demo{flex:0 100 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px}
+.crumb:has(a)~.demo:not([data-env=test]){display:none}   /* no room beside a day */
+.saving{white-space:nowrap}
+#top>.btn,#top .srch{flex:none;width:44px;height:44px;padding:0;border:0;background:none;font-size:0;gap:0;color:var(--ic)}
+#top>.btn .ic,#top .srch .ic{width:22px;height:22px}
+#top>.btn.shut{color:var(--attT)}
+#top>.btn.blue{color:var(--pri-p)}
+/* The search is a button until it is pressed. Then it takes the whole bar, and its answers the whole screen, also when
+   the keyboard went away. Nothing typed yet: the screen is seen, darker, and a press on it ends the search */
+#top .srch{position:static;cursor:pointer}
+#top .srch .ic{position:static;margin:11px}
+#top .srch input{position:absolute;top:calc(var(--tb)/2 - 22px);left:92px;width:44px;height:44px;opacity:0;font-size:16px;cursor:pointer}
+#top:has(#aibtn):not(:has(#lockb:not([hidden]))) .srch input{left:48px}
+#top .srch #qx{display:none}
+#top .srch:is(:focus-within,:has(.sres:not([hidden]))){position:absolute;inset:0;z-index:30;width:auto;height:var(--tb);background:var(--sf);&::before{content:"";position:absolute;top:var(--tb);inset-inline:0;height:var(--vh);background:#10182866}
+  &>.ic{position:absolute;inset-inline-start:20px;top:calc(var(--tb)/2 - 11px);margin:0;z-index:1}
+  & input{inset-inline:auto;left:56px!important;right:8px;width:auto;opacity:1;padding:0 44px 0 12px;cursor:text}   /* left and right: digits turn the field's own direction */
+  & #qx{display:grid;position:absolute;inset-inline-end:4px;top:calc(var(--tb)/2 - 22px)}
+  & #qx .ic{margin:0}}
+.sres{position:fixed;top:var(--tb);inset-inline:0;width:auto;max-height:none;height:calc(var(--vh) - var(--tb));border:0;border-radius:0;box-shadow:none;padding:4px 8px;overscroll-behavior:contain}
+#top .sres{position:absolute}
+.sres button{flex-wrap:wrap;align-content:center;min-height:56px;font-size:16px;gap:0 8px}
+.sres button+button{border-top:1px solid var(--dv);border-radius:0}
+#top .sres b{color:var(--ink)}
+.sres small{flex-basis:100%;font-size:14px}
+
+/* ---------- what every screen uses ---------- */
+.inp,.srch input,input,select,textarea{font-size:16px}
+.inp,.srch input{height:48px}
+textarea.inp{height:auto;min-height:88px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px}
+.btn{height:48px;font-size:15px}
+.btn.sm{height:44px;padding:0 14px;font-size:14px}
+.ib{width:44px;height:44px}
+.seg button{min-height:44px}
+.page{padding:16px 16px 28px}
+
+/* a menu comes up from the bottom, over a darker screen */
+#shade{display:none}
+#app:has(#pop:not([hidden])) #shade{display:block;position:absolute;inset:0;z-index:69;background:#10182866}
+#pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-height:85%;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px 16px 0 0;padding:8px 8px 16px;box-shadow:0 -8px 24px #1018281f;animation:rise .2s ease-out}
+#pop::before,#modal .dlg::before{content:"";display:block;width:36px;height:4px;margin:0 auto 8px;border-radius:2px;background:var(--bd)}
+#pop button.mi{height:auto;min-height:52px;padding:6px 12px;font-size:16px;gap:14px}
+#pop button.mi small{font-size:14px}
+#pop button.mi[aria-current=page]{color:var(--pri-p);background:var(--pri-t)}
+#pop:has(button.mi .ic) button.mi:not(:has(.ic)){padding-inline-start:46px}
+#pop button.mi small.cnt{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--dng);color:#fff;font-size:13px;line-height:22px;text-align:center}
+[data-look=dark] :is(.nav .cnt,#pop small.cnt){background:#D92D20}
+#pop .ph2{padding:8px 12px;font-size:13px}
+#pop .sws{grid-template-columns:repeat(7,1fr);gap:8px;padding:8px 12px 12px}
+#pop .sws button{width:auto;height:44px}
+@keyframes rise{from{transform:translateY(24px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#pop,.dlg{animation:none!important}}
+
+/* so does a window: its title stays above, its buttons stay below, and only what is between them moves */
+#modal{place-items:end stretch}
+#modal .dlg{width:100%;max-width:none}   /* over the width that a window has on a computer */
+.dlg,.dlg.wide{display:flow-root;max-height:calc(100% - 24px);border-radius:16px 16px 0 0;padding:8px 16px 0;overscroll-behavior:contain;animation:rise .2s ease-out}
+.dlg{scroll-padding:60px 0 92px}
+.dlg h2{font-size:18px}
+.dlg:not(.cw) h2{position:sticky;top:-8px;z-index:3;margin:-8px -16px 0;padding:12px 16px 8px;background:var(--sf)}
+.dlg h3,.dlg h4{font-size:15px}
+.dlg .lnk{min-height:44px}
+.dlg .opts{gap:8px;padding-bottom:16px}
+.dlg .opts button{min-height:52px;font-size:16px}
+.dlg .opts small{font-size:14px}
+#modal .dlg .acts{position:sticky;bottom:0;margin:16px -16px 0;padding:12px 16px 16px;background:var(--sf);border-top:1px solid var(--dv);z-index:2}
+.dlg .acts .btn{flex:1}
+
+#toast{bottom:calc(var(--bb) + 16px);left:16px!important;right:16px;transform:translateY(12px);padding:12px 16px;font-size:15px}
+#toast.on{transform:none}
+#toast button{min-height:44px;padding:0 6px;margin:-8px 0}
+#app:has(.xlp) #toast{bottom:calc(var(--bb) + 16px)}
+#app:has(.dp-f) #toast{bottom:calc(var(--bb) + 82px)}   /* not on the pinned buttons */
+.kb #toast{--bb:0px}
+body #app #modal:not([hidden])~#toast{bottom:auto;top:8px}   /* over every rule for a screen's own buttons */
+#line,#told{padding:4px 16px;min-height:44px;font-size:14px}
+:is(#line,#told) .lnk{min-height:44px;padding-inline:8px;margin-inline:auto -8px;white-space:nowrap}
+#sg div{min-height:44px;align-content:center;font-size:16px}
+#sg small{font-size:14px}
+
+/* the phone on its side: the bars are lower, and a window does not stretch from side to side */
+@media (max-height:500px) and (min-width:560px){
+  #app{--tb:48px;--bb:44px}
+  .nav :is(a,button){flex-direction:row;gap:8px;font-size:13px}
+  .nav .cnt{position:static;order:3}
+  #pop,#modal .dlg{width:min(560px,100%)!important;margin-inline:auto}
+  #modal{place-items:end center}
+  .dlg,.dlg.wide{max-height:calc(100% - 8px)}
+  #modal .dlg .acts{padding-block:8px}
+  .kb .dlg{scroll-padding:28px 0 8px}
+  .kb #modal .dlg :is(h2,.acts){position:static}   /* over the keyboard there is room for the field, and the rest is scrolled to */
+  .dlg::before,#pop::before{margin-bottom:4px}
+}
+.tel{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;color:var(--pri-p);font-weight:500;position:relative;z-index:1}

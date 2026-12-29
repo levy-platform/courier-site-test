@@ -1,0 +1,56 @@
+/* The windows of a day (dayforms.js): what the mockup's windows did not have. Everything else is in styles.css. */
+.dlg .form .form{padding:0}
+/* in a low window the buttons stay in sight, and what is under the line scrolls */
+@media (max-height:880px){
+  .dlg:has(#f-kind){scroll-padding-bottom:84px}
+  .dlg:has(#f-kind) .acts{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px 20px;background:var(--sf);border-top:1px solid var(--dv)}
+}
+.df-ask{scroll-margin:20px;padding:10px 12px;border:1px solid var(--pri-tb);background:var(--pri-t);border-radius:8px;font-size:13px;color:var(--ink2)}
+/* its line is kept while it is empty: a window that grew when the field was left would move its button from under the mouse */
+.df-found{min-height:1.5em;margin:-10px 0 -6px;font-size:13px;color:var(--ink2)}
+.df-h{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;font-size:13px}
+.df-h b{font-weight:500;color:var(--ink2)}
+.df-h .lnk,.df-h span{margin-inline-start:auto}
+.df-h span{color:var(--mu)}
+/* whole rows, and a shade at the end where there are more */
+.df-list{max-height:194px;overflow:auto;border:1px solid var(--dv);border-radius:8px;scroll-snap-type:y mandatory;
+  background:linear-gradient(var(--sf) 40%,transparent) top/100% 32px no-repeat local,linear-gradient(transparent,var(--sf) 60%) bottom/100% 32px no-repeat local,
+    linear-gradient(var(--df-more),transparent) top/100% 12px no-repeat,linear-gradient(transparent,var(--df-more)) bottom/100% 12px no-repeat,var(--sf);--df-more:#10182830}
+[data-look=dark] .df-list{--df-more:#000000b0}
+@media (max-height:720px){.df-list{max-height:146px}}
+.form .df-row{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;scroll-snap-align:start;border-top:1px solid var(--dv);cursor:pointer;color:var(--ink)}
+.df-row:first-child{border-top:0}
+.df-row:hover{background:var(--sf2)}
+.df-row input{width:16px;height:16px;margin:0;accent-color:var(--pri);flex:none}
+.df-row b,.df-row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.df-row b{font-weight:500;font-size:13.5px}
+.df-row small{font-weight:400;font-size:12.5px;color:var(--mu)}
+.df-cal{border:1px solid var(--dv);border-radius:8px;padding:6px 8px 8px}
+.df-nav{display:flex;align-items:center;justify-content:space-between}
+.df-nav b{font-weight:600;font-size:13.5px}
+.df-nav .ib:disabled{opacity:.35;cursor:default}
+.df-gr{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 2px;font-size:13px;text-align:center}
+.df-gr span{font-size:12px;color:var(--mu);line-height:24px}
+.df-gr button{position:relative;height:30px;border-radius:7px;font-variant-numeric:tabular-nums}
+.df-gr button:hover{background:var(--chip)}
+.df-gr button.td{color:var(--pri-p);font-weight:600}
+.df-gr button:disabled{color:#98A2B3;background:none;cursor:default}
+.df-gr button[aria-pressed=true]{background:var(--pri);color:var(--onp);font-weight:600}
+.df-gr em{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.65}
+.dlg.df-wide{width:640px}
+.df-sub{font-size:13px;color:var(--mu)}
+.df-sub b{font-weight:500;color:var(--ink2)}
+.df-map{position:relative;height:340px;border:1px solid var(--dv);border-radius:10px;overflow:hidden;background:var(--map)}
+#f-map{position:absolute;inset:0;cursor:grab;touch-action:none}
+#f-map svg{display:block}
+#f-map text{font-family:var(--font)}
+.df-pin{position:absolute;left:50%;top:50%;margin:-36px 0 0 -20px;pointer-events:none}
+.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.form .df-bad{color:var(--dngT)}
+.dsec h3 .lnk{float:left;font-size:13px}
+/* a customer who was told another hour (day.js) */
+.chip.a{background:var(--attB);color:var(--attT)}
+.srow .sm small.mv{margin-top:3px;white-space:normal;color:var(--ink2)}
+.mvd{align-items:flex-start}.mvd b{font-weight:600}
+.mvd .ic{color:var(--att);flex:none;margin-top:1px}
+.dsec .mvd{margin:10px 0 0}
