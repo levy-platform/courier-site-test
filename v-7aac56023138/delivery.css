@@ -1,0 +1,32 @@
+/* The form of a delivery (delivery.js). The windows themselves are in styles.css and dayforms.css. */
+.dlg.dl{width:500px}
+.dl [hidden]{display:none!important}
+.dl-w{margin:-12px 0 0}
+.dl-c{display:flex;gap:6px}
+.dl-c.dl-3{display:grid;grid-template-columns:repeat(3,1fr)}
+.dl-c button{flex:1;min-width:0;min-height:36px;padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-size:13.5px;font-weight:500;color:var(--ink2)}
+.dl-c button:hover{background:var(--sf2)}
+.dl-c button[aria-pressed=true]{background:var(--pri-t);border-color:var(--pri);color:var(--pri-p);font-weight:600}
+.dl-h,.dl-r{display:grid;grid-template-columns:minmax(0,1fr) 128px 32px;gap:6px 8px;align-items:center}
+.dl-l{display:grid;gap:8px}
+.dl-r .df-bad{grid-column:1/-1}
+/* the same sentence is not said twice */
+.dl-g[data-g=lines]:has(.df-bad)>.hint{display:none}
+.dl-r .ib{width:32px;height:32px}
+/* one line has nothing to remove, and its sum takes that place */
+.dl-r:only-child,.dl-h:has(+.dl-l>:only-child){grid-template-columns:minmax(0,1fr) 168px}
+.dl-add{justify-self:start;margin-top:3px;font-size:13px}
+.dl .inp[aria-invalid]{border-color:var(--dng)}
+.dl input[inputmode=decimal],#f-fee{text-align:right}
+.dl-later,.dl-got{margin-top:-8px}
+.form .dl-ask{display:flex;align-items:center;gap:9px;justify-self:start;font-size:13.5px;cursor:pointer}
+.dl-ask input{width:16px;height:16px;margin:0;accent-color:var(--pri)}
+.dl-ask span{padding:1px 6px;margin-inline-start:-6px;border-radius:4px}
+.dl-ask input:checked+span{background:var(--x-asked);color:#101828;font-weight:700}
+/* «שמור» stays in sight when the lines are many */
+.dl .acts{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px 20px;background:var(--sf);border-top:1px solid var(--dv)}
+/* the buttons of a stop are in two rows, and a notice does not cover them */
+#app:has(.dp-f>:is([data-act=deliver],[data-act=closeday],[data-act=copyday].pri)) #toast{bottom:118px}
+
+.dl-ask-n{white-space:pre-line;color:var(--mu)}
+.dl-no{justify-self:start}

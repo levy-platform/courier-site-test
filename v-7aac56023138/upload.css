@@ -1,0 +1,75 @@
+/* Uploading certificates (upload.js): the drop place, the sign over a screen that takes files, and the strip. */
+.upz{display:flex;align-items:center;gap:12px;margin:6px 20px 8px;padding:10px 12px;border:1px dashed var(--bd);border-radius:10px;font-size:13px;text-align:start}
+.upz>div{flex:1}
+.upz b{display:block;font-weight:500;color:var(--ink)}
+.upz small{display:block;font-size:12.5px;color:var(--mu)}
+.upz .btn{flex:none}
+.upz .btn:not(.pri) .ic{color:var(--pri)}
+/* in the list of a day one line is enough: the stops need the room */
+.dp-b>.upz:not(.big){padding-block:5px;padding-inline:12px 5px}
+.dp-b>.upz:not(.big) small{display:none}
+.dp-b>.upz:not(.big) .btn{height:30px;padding:0 10px;font-size:13px;border-radius:7px}
+.upz.big{flex-direction:column;gap:4px;margin:14px 20px;padding:36px 24px;text-align:center}
+.upz.big b{font-size:15px;font-weight:600}
+.upz.big small{max-width:236px;font-size:13px;text-wrap:balance}
+.upz.big .btn{margin-top:14px}
+.upi{display:grid;place-items:center;width:48px;height:48px;margin-bottom:8px;border-radius:12px;background:var(--pri-t);color:var(--pri-p)}
+.upz.side{flex-direction:column;align-items:stretch;gap:6px;margin:10px 0 0;padding:0;border:0}
+.upz.side small{text-align:center}
+/* beside the assistant the list is low, and the button stands in the line of the way back */
+#app.ai-open .cl .dp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#app.ai-open .cl .dp-h .meta{margin:0}
+#app.ai-open .upz.side{margin:0}
+#app.ai-open .upz.side small{display:none}
+#app.ai-open .upz.side .btn{height:30px;padding:0 10px;font-size:13px}
+.hold .upz{width:392px;margin:20px 0 0}
+
+/* files are held over the screen */
+#drop{position:absolute;z-index:60;pointer-events:none;display:grid;place-items:center;padding:12px;background:color-mix(in srgb,var(--sf) 78%,transparent)}
+#drop>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;border:2px dashed var(--pri);border-radius:12px;background:color-mix(in srgb,var(--pri-t) 82%,transparent);color:var(--pri-p);text-align:center}
+#drop b{font-size:20px;font-weight:600;line-height:1.4;text-wrap:balance}
+/* the light blue of the dark look is a strong blue, and would flood the screen */
+[data-look=dark] #drop:not(.pill):not(.no)>div{background:color-mix(in srgb,var(--sf) 88%,transparent)}
+#drop.no>div{border-color:var(--bd);background:color-mix(in srgb,var(--sf2) 88%,transparent);color:var(--ink2)}
+/* over the calendar the day itself is lit, and the words are at the top, where the names of the days are */
+#drop.pill{place-items:start center;padding:16px 12px 0;background:none}
+#drop.pill>div{flex-direction:row;gap:10px;width:auto;height:auto;padding:12px 18px;border:0;border-radius:10px;background:var(--pri);color:var(--onp);box-shadow:0 8px 24px #1018283d}
+#drop.pill b{font-size:15px}
+#drop.pill.no>div{background:var(--bubble);color:#fff}
+.cd.up-on{background:var(--pri-t);box-shadow:inset 0 0 0 2px var(--pri)}
+.cd.up-no{opacity:.55}
+/* a PDF in a frame is a page of its own, and would open the file in itself */
+.up-drag iframe{pointer-events:none}
+
+/* the strip */
+#up{flex:none;border-bottom:1px solid var(--dv);background:var(--sf2);font-size:13px;color:var(--ink2)}
+.up-go{display:flex;align-items:center;gap:6px 5px;flex-wrap:wrap;padding:8px 20px 0;min-height:36px;position:relative;padding-bottom:9px}
+.up-t{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.up-go small{font-size:13px;color:var(--mu)}
+.up-bar{position:absolute;inset-inline:0;bottom:0;height:2px;overflow:hidden;background:var(--dv)}
+.up-bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
+.up-bar.any i{width:30%;animation:up-any 1.4s ease-in-out infinite alternate}
+@keyframes up-any{from{margin-inline-start:0}to{margin-inline-start:70%}}
+.up-x,.up-n{display:flex;align-items:center;gap:10px;padding:2px 20px;min-height:32px}
+.up-x{align-items:flex-start;padding-block:6px}
+/* one strip with a line for each thing, however many there are */
+#up>.up-go:not([hidden])~:not([hidden]){border-top:1px solid var(--dv)}
+#up>.up-go:not([hidden])~:not([hidden])~:not([hidden]){border-top:0}
+.up-x>.ic{margin-top:2px;color:var(--att);flex:none}
+.up-x>div{flex:1}
+.up-x b,#up-lost>div{font-weight:500;color:var(--ink)}
+.up-x ul{margin:2px 0 0;padding:0;list-style:none;max-height:104px;overflow:auto}
+.up-x ul.more{mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+.up-x li{padding:1px 0}
+.up-x .fn{font-weight:500}
+.up-x .fn+span::before{content:" · ";color:var(--mu)}
+.up-1::before{content:": "}
+.up-x>button,.up-n>button{flex:none}
+.up-x>button{height:28px;margin-block:-4px}
+.up-n>.btn{height:28px}
+.up-n>.ic{color:var(--att);flex:none}
+.up-n.ok>.ic{color:var(--ok)}
+.up-n>span{color:var(--ink)}
+.up-n .ib{margin-inline-start:auto;width:28px;height:28px}
+/* a low window keeps its room for the day itself */
+@media (max-height:720px){.up-x ul{max-height:42px}.up-x,.up-n{min-height:28px;padding-block:2px}.up-x>button{margin-block:0 -4px}}
