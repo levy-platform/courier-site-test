@@ -1,0 +1,7 @@
+/* The addresses under a field that takes one (suggest.js). It looks as the results of the search do. */
+#sg{position:absolute;z-index:85;background:var(--sf);border:1px solid var(--dv);border-radius:10px;box-shadow:0 8px 24px #1018281f;padding:4px;max-height:220px;overflow:auto;font-size:14px;line-height:1.4;color:var(--ink)}
+#sg div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:start}
+#sg div:hover,#sg div.on{background:var(--chip)}
+#sg b{font-weight:500}
+#sg small{color:var(--mu);font-size:12.5px}
+[data-look=dark] #sg{box-shadow:0 8px 24px #0009}
